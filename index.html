@@ -282,6 +282,10 @@
           </div>
 
           <div class="flex items-center gap-2">
+            <span id="proctorBadge" class="px-3 py-1 rounded-lg bg-amber-50 text-amber-800 text-xs font-bold border border-amber-200 flex items-center gap-1.5">
+              <span class="w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse"></span>
+              <span id="proctorRetriesText">Proctored • 2 Retries Left</span>
+            </span>
             <span class="px-3 py-1 rounded-lg bg-blue-50 text-blue-700 text-xs font-bold border border-blue-200">
               5 Marks
             </span>
@@ -420,6 +424,91 @@
       </div>
     </section>
 
+    <!-- ==================== SCREEN 4: ANTI-CHEAT TERMINATION / RETRY ALERT ==================== -->
+    <section id="terminationScreen" class="hidden animate-fade-up space-y-6">
+      <div class="glass-card rounded-2xl p-6 sm:p-8 border-2 border-rose-300/90 text-center relative overflow-hidden">
+        <div class="w-16 h-16 mx-auto mb-4 rounded-2xl bg-rose-100 text-rose-600 border border-rose-300 flex items-center justify-center shadow-sm">
+          <svg class="w-9 h-9" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126zM12 15.75h.007v.008H12v-.008z" />
+          </svg>
+        </div>
+
+        <span id="terminationStatusPill" class="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full text-xs font-bold bg-rose-100 text-rose-800 border border-rose-300 mb-3">
+          Security Alert • Quiz Ended
+        </span>
+
+        <h2 id="terminationHeading" class="text-2xl sm:text-3xl font-extrabold text-slate-900">
+          Quiz Terminated: Window or Tab Switch Detected
+        </h2>
+
+        <p id="terminationMessage" class="max-w-xl mx-auto text-sm sm:text-base text-slate-700 mt-3 leading-relaxed">
+          Minimizing the browser, switching tabs, or changing windows is strictly prohibited during <strong>Quiz War</strong>. Your active quiz session has been immediately ended.
+        </p>
+
+        <!-- Student & Retry Counter Card -->
+        <div class="max-w-lg mx-auto my-6 p-4 rounded-2xl bg-rose-50/90 border border-rose-200 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm pb-2.5 border-b border-rose-200/80">
+            <span class="text-slate-600">Student: <strong id="termStudentInfo" class="text-slate-900">—</strong></span>
+            <span id="termReasonBadge" class="px-2.5 py-0.5 rounded-md bg-white text-rose-700 border border-rose-200 font-semibold text-xs">
+              Tab / Window Focus Lost
+            </span>
+          </div>
+
+          <div class="flex items-center justify-between gap-3">
+            <div class="text-left">
+              <div class="text-xs font-semibold uppercase tracking-wider text-slate-500">Retry Chances Remaining</div>
+              <div id="termRetriesLeftLabel" class="text-xl font-extrabold text-rose-700 mt-0.5">2 of 2 Chances Left</div>
+            </div>
+            <div id="termRetryDots" class="flex items-center gap-2">
+              <span class="w-3.5 h-3.5 rounded-full bg-blue-600 shadow-sm"></span>
+              <span class="w-3.5 h-3.5 rounded-full bg-blue-600 shadow-sm"></span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Action Buttons (Retry if chances remain, or Final Disqualification Lock) -->
+        <div id="terminationActions" class="flex flex-col sm:flex-row items-center justify-center gap-3">
+          <button
+            type="button"
+            id="retryQuizFromViolationBtn"
+            class="primary-cta w-full sm:w-auto px-7 py-3.5 rounded-xl text-white font-bold text-sm sm:text-base flex items-center justify-center gap-2 cursor-pointer"
+          >
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+            </svg>
+            <span id="retryQuizBtnLabel">Retry Quiz (2 Chances Left)</span>
+          </button>
+
+          <button
+            type="button"
+            id="termBackToStartBtn"
+            class="w-full sm:w-auto px-5 py-3.5 rounded-xl border border-sky-200 bg-white hover:bg-sky-50 text-slate-700 text-sm font-semibold transition cursor-pointer"
+          >
+            Back to Start Screen
+          </button>
+        </div>
+
+        <!-- Final Disqualification Banner (Shown when all 2 retries are exhausted) -->
+        <div id="disqualifiedFinalBox" class="hidden max-w-xl mx-auto mt-4 p-4 rounded-xl bg-slate-900 text-white text-left space-y-2 shadow-lg">
+          <div class="flex items-center gap-2 text-rose-400 font-bold text-sm">
+            <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M18.364 18.364A9 9 0 005.636 5.636m12.728 12.728A9 9 0 015.636 5.636m12.728 12.728L5.636 5.636" />
+            </svg>
+            <span>All 2 Retry Chances Exhausted — Permanent Lock Applied</span>
+          </div>
+          <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+            This attempt has been permanently closed with a score of <strong class="text-white">0 / 100</strong> and recorded in the submission ledger. No further retries are permitted for this Name and Class.
+          </p>
+          <div class="pt-2 flex items-center justify-between text-xs text-slate-400 border-t border-slate-800">
+            <span id="disqSyncStatus">Recording disqualified attempt to Google Sheet...</span>
+            <button type="button" id="disqReturnBtn" class="text-sky-400 hover:text-sky-300 font-bold underline cursor-pointer">
+              Return to Start
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
   </main>
 
   <!-- Standalone, Zero-Blocking Application Script -->
@@ -432,6 +521,8 @@
       // =========================================================================
       const WEB_APP_URL = "https://script.google.com/macros/s/AKfycbyYt4933oneWFOMADy2Pd8M8NkDFNgOSjaBeo6Emt3J6BjRNHfDfjqiTNMUGN6VGNi0hA/exec";
       const STORAGE_KEY = "quiz_war_student_attempts_v2";
+      const RETRY_STORAGE_KEY = "quiz_war_retry_tracker_v1";
+      const MAX_RETRY_CHANCES = 2;
       const MARKS_PER_QUESTION = 5;
 
       // Exact 20 AI MCQ Questions for Grade 9–10 (5 Marks Each = 100 Marks Total)
@@ -688,6 +779,10 @@
         currentQuestionIndex: 0,
         answers: new Array(AI_QUESTIONS.length).fill(null),
         recordedAttempts: [],
+        retryTracker: {},
+        retriesUsed: 0,
+        isQuizActive: false,
+        lastViolationTimestamp: 0,
         lastSubmittedPayload: null,
         lastSyncStatus: "Ready"
       };
@@ -697,6 +792,10 @@
       // =========================================================================
       function normalizeText(value) {
         return String(value || "").trim().toLowerCase().replace(/\s+/g, " ");
+      }
+
+      function getStudentKey(name, studentClass) {
+        return `${normalizeText(name)}::${normalizeText(studentClass)}`;
       }
 
       function escapeHtml(str) {
@@ -726,6 +825,44 @@
         } catch (err) {
           console.warn("Could not write to localStorage:", err);
         }
+      }
+
+      function loadRetryTracker() {
+        try {
+          const raw = localStorage.getItem(RETRY_STORAGE_KEY);
+          if (!raw) return {};
+          const parsed = JSON.parse(raw);
+          return parsed && typeof parsed === "object" ? parsed : {};
+        } catch (err) {
+          console.warn("Could not read retry tracker:", err);
+          return {};
+        }
+      }
+
+      function saveRetryTracker(tracker) {
+        try {
+          localStorage.setItem(RETRY_STORAGE_KEY, JSON.stringify(tracker));
+        } catch (err) {
+          console.warn("Could not save retry tracker:", err);
+        }
+      }
+
+      function getRetriesUsedForStudent(name, studentClass) {
+        const key = getStudentKey(name, studentClass);
+        const record = state.retryTracker[key];
+        return record && typeof record.retriesUsed === "number" ? record.retriesUsed : 0;
+      }
+
+      function setRetriesUsedForStudent(name, studentClass, count, rollNumber = "") {
+        const key = getStudentKey(name, studentClass);
+        state.retryTracker[key] = {
+          name,
+          studentClass,
+          rollNumber,
+          retriesUsed: count,
+          updatedAt: new Date().toLocaleString()
+        };
+        saveRetryTracker(state.retryTracker);
       }
 
       function findPreviousAttemptByNameAndClass(name, studentClass) {
@@ -1165,6 +1302,8 @@
         box.classList.remove("hidden");
         if (variant === "locked") {
           box.className = "rounded-xl p-4 border text-sm bg-sky-50 border-sky-300 text-slate-800";
+        } else if (variant === "disqualified") {
+          box.className = "rounded-xl p-4 border text-sm bg-rose-50 border-rose-300 text-rose-950";
         } else {
           box.className = "rounded-xl p-4 border text-sm bg-rose-50 border-rose-300 text-rose-900";
         }
@@ -1176,6 +1315,154 @@
         if (!box) return;
         box.classList.add("hidden");
         box.innerHTML = "";
+      }
+
+      function updateProctorHeaderBadge() {
+        const retriesLeft = Math.max(0, MAX_RETRY_CHANCES - state.retriesUsed);
+        const badgeText = document.getElementById("proctorRetriesText");
+        const badgeContainer = document.getElementById("proctorBadge");
+        if (!badgeText || !badgeContainer) return;
+
+        badgeText.textContent = `Proctored • ${retriesLeft} ${retriesLeft === 1 ? "Retry" : "Retries"} Left`;
+        if (retriesLeft === 0) {
+          badgeContainer.className = "px-3 py-1 rounded-lg bg-rose-50 text-rose-700 text-xs font-bold border border-rose-200 flex items-center gap-1.5";
+        } else if (retriesLeft === 1) {
+          badgeContainer.className = "px-3 py-1 rounded-lg bg-amber-50 text-amber-800 text-xs font-bold border border-amber-300 flex items-center gap-1.5";
+        } else {
+          badgeContainer.className = "px-3 py-1 rounded-lg bg-sky-50 text-sky-800 text-xs font-bold border border-sky-200 flex items-center gap-1.5";
+        }
+      }
+
+      // =========================================================================
+      // 6B. ANTI-CHEAT FOCUS / TAB / MINIMIZE DETECTION & RETRY FLOW
+      // =========================================================================
+      async function handleFocusViolation(reasonLabel) {
+        if (!state.isQuizActive) return;
+
+        // Debounce simultaneous visibilitychange + window blur triggers within 450ms
+        const now = Date.now();
+        if (now - state.lastViolationTimestamp < 450) return;
+        state.lastViolationTimestamp = now;
+
+        // Immediately deactivate quiz session
+        state.isQuizActive = false;
+
+        // Increment violation / retry usage count for this Name + Class
+        const previousUsed = getRetriesUsedForStudent(state.studentName, state.studentClass);
+        const updatedUsed = previousUsed + 1;
+        state.retriesUsed = updatedUsed;
+        setRetriesUsedForStudent(state.studentName, state.studentClass, updatedUsed, state.rollNumber);
+
+        const retriesRemaining = Math.max(0, MAX_RETRY_CHANCES - (updatedUsed - 1));
+        const hasRetriesLeft = updatedUsed <= MAX_RETRY_CHANCES;
+
+        // Switch screens to Termination Alert Screen
+        document.getElementById("startScreen").classList.add("hidden");
+        document.getElementById("quizScreen").classList.add("hidden");
+        document.getElementById("resultsScreen").classList.add("hidden");
+        document.getElementById("terminationScreen").classList.remove("hidden");
+
+        document.getElementById("termStudentInfo").textContent = `${state.studentName} (${state.studentClass} • Roll: ${state.rollNumber})`;
+        document.getElementById("termReasonBadge").textContent = reasonLabel;
+
+        const retryActions = document.getElementById("terminationActions");
+        const disqFinalBox = document.getElementById("disqualifiedFinalBox");
+        const dotsContainer = document.getElementById("termRetryDots");
+
+        if (hasRetriesLeft) {
+          // 1st violation -> 2 retry chances remaining; 2nd violation -> 1 retry chance remaining
+          const chancesLeft = MAX_RETRY_CHANCES - (updatedUsed - 1);
+          document.getElementById("terminationStatusPill").textContent = `Security Alert • Violation #${updatedUsed}`;
+          document.getElementById("terminationHeading").textContent = "Quiz Ended: Tab or Window Switch Detected";
+          document.getElementById("terminationMessage").innerHTML =
+            `You left the active <strong>Quiz War</strong> window (<em>${escapeHtml(reasonLabel)}</em>). Your current attempt has been stopped. You have <strong>${chancesLeft} retry ${chancesLeft === 1 ? "chance" : "chances"}</strong> left to restart from Question 1.`;
+
+          document.getElementById("termRetriesLeftLabel").textContent = `${chancesLeft} of ${MAX_RETRY_CHANCES} ${chancesLeft === 1 ? "Chance" : "Chances"} Left`;
+          document.getElementById("termRetriesLeftLabel").className =
+            chancesLeft === 1 ? "text-xl font-extrabold text-amber-600 mt-0.5" : "text-xl font-extrabold text-blue-600 mt-0.5";
+
+          dotsContainer.innerHTML = Array.from({ length: MAX_RETRY_CHANCES }, (_, i) => {
+            const active = i < chancesLeft;
+            return `<span class="w-3.5 h-3.5 rounded-full ${active ? "bg-blue-600 shadow-sm" : "bg-slate-300"}"></span>`;
+          }).join("");
+
+          document.getElementById("retryQuizBtnLabel").textContent =
+            `Retry Quiz (${chancesLeft} ${chancesLeft === 1 ? "Chance" : "Chances"} Left)`;
+
+          retryActions.classList.remove("hidden");
+          disqFinalBox.classList.add("hidden");
+          showToast(`Alert: ${reasonLabel}! ${chancesLeft} retry ${chancesLeft === 1 ? "chance" : "chances"} remaining.`, "error");
+        } else {
+          // 3rd violation -> All 2 retry chances exhausted -> Permanent Disqualification
+          document.getElementById("terminationStatusPill").textContent = "Disqualified • 0 Retry Chances Left";
+          document.getElementById("terminationHeading").textContent = "Quiz Permanently Terminated";
+          document.getElementById("terminationMessage").innerHTML =
+            `You switched tabs or minimized the browser window a 3rd time (<em>${escapeHtml(reasonLabel)}</em>). All <strong>2 retry chances</strong> have been exhausted.`;
+
+          document.getElementById("termRetriesLeftLabel").textContent = `0 of ${MAX_RETRY_CHANCES} Chances Left`;
+          document.getElementById("termRetriesLeftLabel").className = "text-xl font-extrabold text-rose-700 mt-0.5";
+          dotsContainer.innerHTML = Array.from({ length: MAX_RETRY_CHANCES }, () =>
+            `<span class="w-3.5 h-3.5 rounded-full bg-rose-300"></span>`
+          ).join("");
+
+          retryActions.classList.add("hidden");
+          disqFinalBox.classList.remove("hidden");
+
+          // Permanently record 0/100 disqualified attempt for this Name + Class
+          const timestamp = new Date().toLocaleString();
+          const disqPayload = {
+            timestamp,
+            name: state.studentName,
+            studentName: state.studentName,
+            studentClass: state.studentClass,
+            className: state.studentClass,
+            rollNumber: state.rollNumber,
+            score: 0,
+            maxMarks: AI_QUESTIONS.length * MARKS_PER_QUESTION,
+            percentage: "0%",
+            correct: 0,
+            incorrect: AI_QUESTIONS.length,
+            status: "Disqualified (Tab/Window Switch)",
+            answersSummary: "TERMINATED_VIOLATION",
+            answersArray: new Array(AI_QUESTIONS.length).fill(null),
+            syncStatus: "Pending"
+          };
+
+          state.recordedAttempts.unshift(disqPayload);
+          saveRecordedAttempts(state.recordedAttempts);
+          state.lastSubmittedPayload = disqPayload;
+
+          const disqSyncEl = document.getElementById("disqSyncStatus");
+          if (disqSyncEl) disqSyncEl.textContent = "Saving disqualified status to Google Sheet...";
+          await syncPayloadToGoogleSheet(disqPayload);
+          if (disqSyncEl) disqSyncEl.textContent = "Disqualified attempt logged to Google Sheet.";
+        }
+      }
+
+      function startOrRestartQuizSession() {
+        state.currentQuestionIndex = 0;
+        state.answers = new Array(AI_QUESTIONS.length).fill(null);
+        state.isQuizActive = true;
+        state.lastViolationTimestamp = Date.now();
+
+        const initials = state.studentName
+          .split(/\s+/)
+          .slice(0, 2)
+          .map((part) => part[0] || "")
+          .join("")
+          .toUpperCase();
+
+        document.getElementById("studentAvatar").textContent = initials || "ST";
+        document.getElementById("activeStudentName").textContent = state.studentName;
+        document.getElementById("activeStudentMeta").textContent = `Class: ${state.studentClass} • Roll No: ${state.rollNumber}`;
+        updateProctorHeaderBadge();
+
+        document.getElementById("startScreen").classList.add("hidden");
+        document.getElementById("resultsScreen").classList.add("hidden");
+        document.getElementById("terminationScreen").classList.add("hidden");
+        document.getElementById("quizScreen").classList.remove("hidden");
+
+        renderCurrentQuestion();
       }
 
       function renderCurrentQuestion() {
@@ -1236,6 +1523,9 @@
       }
 
       async function finalizeAndSubmitQuiz() {
+        // Deactivate anti-cheat listener immediately upon legitimate submission
+        state.isQuizActive = false;
+
         let correctCount = 0;
         const letters = ["A", "B", "C", "D"];
 
@@ -1431,8 +1721,22 @@
         // Initialize 3D Perspective Grid & Aurora Backdrop
         initArchitecturalBackdrop();
 
-        // Hydrate stored attempts from localStorage
+        // Hydrate stored attempts and retry counts from localStorage
         state.recordedAttempts = loadRecordedAttempts();
+        state.retryTracker = loadRetryTracker();
+
+        // Anti-Cheat Visibility & Window Focus Listeners
+        document.addEventListener("visibilitychange", () => {
+          if (document.visibilityState === "hidden" && state.isQuizActive) {
+            handleFocusViolation("Tab Switched or Browser Minimized");
+          }
+        });
+
+        window.addEventListener("blur", () => {
+          if (state.isQuizActive) {
+            handleFocusViolation("Browser Window Changed or Unfocused");
+          }
+        });
 
         // Start Form Submission ("Fill the Details" -> Start Quiz)
         const startForm = document.getElementById("startForm");
@@ -1470,48 +1774,84 @@
           }
 
           if (existingAttempt) {
+            const isDisqualified = String(existingAttempt.status || "").toLowerCase().includes("disqualified");
             showStartAlert(
               `
               <div class="space-y-1.5">
-                <div class="font-bold text-blue-700 text-base">Single Attempt Policy — Already Submitted</div>
-                <p>An attempt for <strong>"${escapeHtml(existingAttempt.name || rawName)}"</strong> in class <strong>"${escapeHtml(existingAttempt.studentClass || rawClass)}"</strong> has already been recorded.</p>
+                <div class="font-bold ${isDisqualified ? "text-rose-700" : "text-blue-700"} text-base">
+                  ${isDisqualified ? "Disqualified — All Retry Chances Exhausted" : "Single Attempt Policy — Already Submitted"}
+                </div>
+                <p>An attempt for <strong>"${escapeHtml(existingAttempt.name || rawName)}"</strong> in class <strong>"${escapeHtml(existingAttempt.studentClass || rawClass)}"</strong> has already been recorded${isDisqualified ? " and permanently locked due to tab/window switching" : ""}.</p>
                 <div class="mt-2 p-3 rounded-lg bg-white border border-sky-200 grid grid-cols-1 sm:grid-cols-4 gap-2 text-xs">
                   <div><span class="text-slate-500">Class:</span> <strong class="text-slate-900">${escapeHtml(existingAttempt.studentClass || existingAttempt.className || "N/A")}</strong></div>
                   <div><span class="text-slate-500">Roll No:</span> <strong class="text-slate-900">${escapeHtml(existingAttempt.rollNumber || "N/A")}</strong></div>
-                  <div><span class="text-slate-500">Score:</span> <strong class="text-blue-600">${existingAttempt.score} / ${existingAttempt.maxMarks || 100}</strong></div>
+                  <div><span class="text-slate-500">Score:</span> <strong class="${isDisqualified ? "text-rose-600" : "text-blue-600"}">${existingAttempt.score} / ${existingAttempt.maxMarks || 100}</strong></div>
                   <div><span class="text-slate-500">Date:</span> <strong class="text-slate-900">${escapeHtml(existingAttempt.timestamp || "Recorded")}</strong></div>
                 </div>
               </div>
               `,
-              "locked"
+              isDisqualified ? "disqualified" : "locked"
             );
             return;
           }
 
-          // Initialize fresh quiz attempt
+          // Check if student previously triggered a violation and still has retry chances left
+          const priorViolations = getRetriesUsedForStudent(rawName, rawClass);
+          if (priorViolations > MAX_RETRY_CHANCES) {
+            showStartAlert(
+              `<strong>Access Locked:</strong> <strong>${escapeHtml(rawName)}</strong> (${escapeHtml(rawClass)}) has already exhausted all ${MAX_RETRY_CHANCES} retry chances.`,
+              "disqualified"
+            );
+            return;
+          }
+
+          // Initialize fresh or resumed quiz attempt
           state.studentName = rawName;
           state.studentClass = rawClass;
           state.rollNumber = rawRoll;
-          state.currentQuestionIndex = 0;
-          state.answers = new Array(AI_QUESTIONS.length).fill(null);
+          state.retriesUsed = priorViolations;
 
-          const initials = rawName
-            .split(/\s+/)
-            .slice(0, 2)
-            .map((part) => part[0] || "")
-            .join("")
-            .toUpperCase();
+          if (priorViolations > 0) {
+            const left = MAX_RETRY_CHANCES - priorViolations + 1;
+            showToast(`Resuming with ${left} retry ${left === 1 ? "chance" : "chances"} remaining. Do not switch tabs!`, "warning");
+          }
 
-          document.getElementById("studentAvatar").textContent = initials || "ST";
-          document.getElementById("activeStudentName").textContent = rawName;
-          document.getElementById("activeStudentMeta").textContent = `Class: ${rawClass} • Roll No: ${rawRoll}`;
-
-          document.getElementById("startScreen").classList.add("hidden");
-          document.getElementById("resultsScreen").classList.add("hidden");
-          document.getElementById("quizScreen").classList.remove("hidden");
-
-          renderCurrentQuestion();
+          startOrRestartQuizSession();
         });
+
+        // Retry Quiz Button on Violation Alert Screen
+        document.getElementById("retryQuizFromViolationBtn").addEventListener("click", () => {
+          const chancesLeft = MAX_RETRY_CHANCES - (state.retriesUsed - 1);
+          if (chancesLeft <= 0) {
+            showToast("No retry chances remaining.", "error");
+            return;
+          }
+          // Sync retriesUsed to exact count of retries consumed so far
+          const consumedRetries = state.retriesUsed;
+          startOrRestartQuizSession();
+          // Display remaining retries accurately in header (2 -> 1 -> 0)
+          const remainingAfterThisStart = Math.max(0, MAX_RETRY_CHANCES - consumedRetries);
+          const badgeText = document.getElementById("proctorRetriesText");
+          if (badgeText) {
+            badgeText.textContent = `Proctored • ${remainingAfterThisStart} ${remainingAfterThisStart === 1 ? "Retry" : "Retries"} Left`;
+          }
+        });
+
+        // Return to Start Screen from Termination Screen
+        const resetToStart = () => {
+          state.isQuizActive = false;
+          document.getElementById("resultsScreen").classList.add("hidden");
+          document.getElementById("quizScreen").classList.add("hidden");
+          document.getElementById("terminationScreen").classList.add("hidden");
+          document.getElementById("startScreen").classList.remove("hidden");
+          document.getElementById("studentNameInput").value = "";
+          document.getElementById("studentClassInput").value = "";
+          document.getElementById("studentRollInput").value = "";
+          hideStartAlert();
+        };
+
+        document.getElementById("termBackToStartBtn").addEventListener("click", resetToStart);
+        document.getElementById("disqReturnBtn").addEventListener("click", resetToStart);
 
         // Previous Question Button
         document.getElementById("prevQuestionBtn").addEventListener("click", () => {
@@ -1554,13 +1894,7 @@
 
         // Return to Start Screen Button
         document.getElementById("returnToStartBtn").addEventListener("click", () => {
-          document.getElementById("resultsScreen").classList.add("hidden");
-          document.getElementById("quizScreen").classList.add("hidden");
-          document.getElementById("startScreen").classList.remove("hidden");
-          document.getElementById("studentNameInput").value = "";
-          document.getElementById("studentClassInput").value = "";
-          document.getElementById("studentRollInput").value = "";
-          hideStartAlert();
+          resetToStart();
         });
       });
     })();
