@@ -252,6 +252,18 @@
           <!-- Inline Validation / Single-Attempt Alert Card -->
           <div id="startAlertBox" class="hidden rounded-xl p-4 border text-sm"></div>
 
+          <!-- Mandatory Anti-Cheat Caution Notice (Visible in Red Before Starting) -->
+          <div role="alert" class="rounded-xl p-4 border-2 border-red-300 bg-red-50/95 shadow-sm flex items-start gap-3">
+            <div class="w-8 h-8 rounded-lg bg-red-100 text-red-600 border border-red-200 flex items-center justify-center shrink-0 mt-0.5">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126zM12 15.75h.007v.008H12v-.008z" />
+              </svg>
+            </div>
+            <p class="text-xs sm:text-sm font-bold text-red-700 leading-relaxed">
+              CAUTION: Do not switch tabs, minimize the browser, or exit fullscreen during the quiz—doing so will immediately terminate the quiz. You will have only 2 more retry chances before permanent disqualification.
+            </p>
+          </div>
+
           <button
             type="submit"
             id="startQuizBtn"
@@ -450,7 +462,7 @@
           <div class="flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm pb-2.5 border-b border-rose-200/80">
             <span class="text-slate-600">Student: <strong id="termStudentInfo" class="text-slate-900">—</strong></span>
             <span id="termReasonBadge" class="px-2.5 py-0.5 rounded-md bg-white text-rose-700 border border-rose-200 font-semibold text-xs">
-              Tab / Window Focus Lost
+              Fullscreen / Focus Violation
             </span>
           </div>
 
@@ -476,7 +488,7 @@
             <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
             </svg>
-            <span id="retryQuizBtnLabel">Retry Quiz (2 Chances Left)</span>
+            <span id="retryQuizBtnLabel">Re-Enter Fullscreen &amp; Retry Quiz (2 Chances Left)</span>
           </button>
 
           <button
@@ -782,6 +794,8 @@
         retryTracker: {},
         retriesUsed: 0,
         isQuizActive: false,
+        quizStartedAt: 0,
+        fullscreenActivated: false,
         lastViolationTimestamp: 0,
         lastSubmittedPayload: null,
         lastSyncStatus: "Ready"
@@ -1323,7 +1337,8 @@
         const badgeContainer = document.getElementById("proctorBadge");
         if (!badgeText || !badgeContainer) return;
 
-        badgeText.textContent = `Proctored • ${retriesLeft} ${retriesLeft === 1 ? "Retry" : "Retries"} Left`;
+        const fsTag = state.fullscreenActivated ? "Fullscreen Proctored" : "Proctored";
+        badgeText.textContent = `${fsTag} • ${retriesLeft} ${retriesLeft === 1 ? "Retry" : "Retries"} Left`;
         if (retriesLeft === 0) {
           badgeContainer.className = "px-3 py-1 rounded-lg bg-rose-50 text-rose-700 text-xs font-bold border border-rose-200 flex items-center gap-1.5";
         } else if (retriesLeft === 1) {
@@ -1334,18 +1349,69 @@
       }
 
       // =========================================================================
-      // 6B. ANTI-CHEAT FOCUS / TAB / MINIMIZE DETECTION & RETRY FLOW
+      // 6B. MANDATORY FULLSCREEN & BULLETPROOF ANTI-CHEAT DETECTION
       // =========================================================================
+      function getFullscreenElement() {
+        return (
+          document.fullscreenElement ||
+          document.webkitFullscreenElement ||
+          document.mozFullScreenElement ||
+          document.msFullscreenElement ||
+          null
+        );
+      }
+
+      async function enterMandatoryFullscreen() {
+        const el = document.documentElement;
+        try {
+          if (el.requestFullscreen) {
+            await el.requestFullscreen();
+          } else if (el.webkitRequestFullscreen) {
+            await el.webkitRequestFullscreen();
+          } else if (el.msRequestFullscreen) {
+            await el.msRequestFullscreen();
+          } else {
+            return false;
+          }
+          return Boolean(getFullscreenElement());
+        } catch (err) {
+          console.warn("Fullscreen request blocked or unavailable:", err);
+          return false;
+        }
+      }
+
+      async function exitFullscreenSafely() {
+        try {
+          if (!getFullscreenElement()) return;
+          if (document.exitFullscreen) {
+            await document.exitFullscreen();
+          } else if (document.webkitExitFullscreen) {
+            await document.webkitExitFullscreen();
+          } else if (document.msExitFullscreen) {
+            await document.msExitFullscreen();
+          }
+        } catch (err) {
+          console.warn("Could not exit fullscreen cleanly:", err);
+        }
+      }
+
       async function handleFocusViolation(reasonLabel) {
         if (!state.isQuizActive) return;
 
-        // Debounce simultaneous visibilitychange + window blur triggers within 450ms
+        // Ignore events during the initial 500ms fullscreen transition window
         const now = Date.now();
+        if (now - state.quizStartedAt < 500) return;
+
+        // Debounce simultaneous blur + visibilitychange + fullscreenchange triggers
         if (now - state.lastViolationTimestamp < 450) return;
         state.lastViolationTimestamp = now;
 
-        // Immediately deactivate quiz session
+        // Immediately terminate active quiz session
         state.isQuizActive = false;
+        state.fullscreenActivated = false;
+
+        // Force exit fullscreen immediately when cheating is detected
+        await exitFullscreenSafely();
 
         // Increment violation / retry usage count for this Name + Class
         const previousUsed = getRetriesUsedForStudent(state.studentName, state.studentClass);
@@ -1353,7 +1419,6 @@
         state.retriesUsed = updatedUsed;
         setRetriesUsedForStudent(state.studentName, state.studentClass, updatedUsed, state.rollNumber);
 
-        const retriesRemaining = Math.max(0, MAX_RETRY_CHANCES - (updatedUsed - 1));
         const hasRetriesLeft = updatedUsed <= MAX_RETRY_CHANCES;
 
         // Switch screens to Termination Alert Screen
@@ -1370,12 +1435,11 @@
         const dotsContainer = document.getElementById("termRetryDots");
 
         if (hasRetriesLeft) {
-          // 1st violation -> 2 retry chances remaining; 2nd violation -> 1 retry chance remaining
           const chancesLeft = MAX_RETRY_CHANCES - (updatedUsed - 1);
           document.getElementById("terminationStatusPill").textContent = `Security Alert • Violation #${updatedUsed}`;
-          document.getElementById("terminationHeading").textContent = "Quiz Ended: Tab or Window Switch Detected";
+          document.getElementById("terminationHeading").textContent = "Quiz Terminated: Cheating / Focus Violation Detected";
           document.getElementById("terminationMessage").innerHTML =
-            `You left the active <strong>Quiz War</strong> window (<em>${escapeHtml(reasonLabel)}</em>). Your current attempt has been stopped. You have <strong>${chancesLeft} retry ${chancesLeft === 1 ? "chance" : "chances"}</strong> left to restart from Question 1.`;
+            `Fullscreen mode is mandatory during <strong>Quiz War</strong>. We detected: <strong>${escapeHtml(reasonLabel)}</strong>. Fullscreen has been exited and your active attempt has been terminated. You have <strong>${chancesLeft} retry ${chancesLeft === 1 ? "chance" : "chances"}</strong> left to re-enter fullscreen and restart from Question 1.`;
 
           document.getElementById("termRetriesLeftLabel").textContent = `${chancesLeft} of ${MAX_RETRY_CHANCES} ${chancesLeft === 1 ? "Chance" : "Chances"} Left`;
           document.getElementById("termRetriesLeftLabel").className =
@@ -1387,17 +1451,17 @@
           }).join("");
 
           document.getElementById("retryQuizBtnLabel").textContent =
-            `Retry Quiz (${chancesLeft} ${chancesLeft === 1 ? "Chance" : "Chances"} Left)`;
+            `Re-Enter Fullscreen & Retry Quiz (${chancesLeft} ${chancesLeft === 1 ? "Chance" : "Chances"} Left)`;
 
           retryActions.classList.remove("hidden");
           disqFinalBox.classList.add("hidden");
-          showToast(`Alert: ${reasonLabel}! ${chancesLeft} retry ${chancesLeft === 1 ? "chance" : "chances"} remaining.`, "error");
+          showToast(`Violation Alert: ${reasonLabel}! Fullscreen exited. ${chancesLeft} retry ${chancesLeft === 1 ? "chance" : "chances"} left.`, "error");
         } else {
           // 3rd violation -> All 2 retry chances exhausted -> Permanent Disqualification
           document.getElementById("terminationStatusPill").textContent = "Disqualified • 0 Retry Chances Left";
           document.getElementById("terminationHeading").textContent = "Quiz Permanently Terminated";
           document.getElementById("terminationMessage").innerHTML =
-            `You switched tabs or minimized the browser window a 3rd time (<em>${escapeHtml(reasonLabel)}</em>). All <strong>2 retry chances</strong> have been exhausted.`;
+            `A 3rd violation was detected (<strong>${escapeHtml(reasonLabel)}</strong>). Fullscreen has been exited and all <strong>2 retry chances</strong> have been exhausted.`;
 
           document.getElementById("termRetriesLeftLabel").textContent = `0 of ${MAX_RETRY_CHANCES} Chances Left`;
           document.getElementById("termRetriesLeftLabel").className = "text-xl font-extrabold text-rose-700 mt-0.5";
@@ -1422,7 +1486,7 @@
             percentage: "0%",
             correct: 0,
             incorrect: AI_QUESTIONS.length,
-            status: "Disqualified (Tab/Window Switch)",
+            status: `Disqualified (${reasonLabel})`,
             answersSummary: "TERMINATED_VIOLATION",
             answersArray: new Array(AI_QUESTIONS.length).fill(null),
             syncStatus: "Pending"
@@ -1439,11 +1503,20 @@
         }
       }
 
-      function startOrRestartQuizSession() {
+      async function startOrRestartQuizSession() {
+        // Request mandatory fullscreen directly inside the user-gesture click chain
+        const enteredFs = await enterMandatoryFullscreen();
+
         state.currentQuestionIndex = 0;
         state.answers = new Array(AI_QUESTIONS.length).fill(null);
+        state.fullscreenActivated = enteredFs;
+        state.quizStartedAt = Date.now();
+        state.lastViolationTimestamp = state.quizStartedAt;
         state.isQuizActive = true;
-        state.lastViolationTimestamp = Date.now();
+
+        if (!enteredFs) {
+          showToast("Fullscreen restricted by browser frame — strict focus & tab proctoring is active.", "warning");
+        }
 
         const initials = state.studentName
           .split(/\s+/)
@@ -1523,8 +1596,10 @@
       }
 
       async function finalizeAndSubmitQuiz() {
-        // Deactivate anti-cheat listener immediately upon legitimate submission
+        // Deactivate anti-cheat listener immediately upon legitimate submission and exit fullscreen
         state.isQuizActive = false;
+        state.fullscreenActivated = false;
+        await exitFullscreenSafely();
 
         let correctCount = 0;
         const letters = ["A", "B", "C", "D"];
@@ -1725,16 +1800,57 @@
         state.recordedAttempts = loadRecordedAttempts();
         state.retryTracker = loadRetryTracker();
 
-        // Anti-Cheat Visibility & Window Focus Listeners
+        // 1. Mandatory Fullscreen Exit Detection (ESC or browser exit fullscreen control)
+        const onFullscreenChange = () => {
+          if (state.isQuizActive && state.fullscreenActivated && !getFullscreenElement()) {
+            handleFocusViolation("Fullscreen Mode Exited");
+          }
+        };
+        document.addEventListener("fullscreenchange", onFullscreenChange);
+        document.addEventListener("webkitfullscreenchange", onFullscreenChange);
+        document.addEventListener("msfullscreenchange", onFullscreenChange);
+
+        // 2. Tab Switch & Browser Minimize Detection
         document.addEventListener("visibilitychange", () => {
-          if (document.visibilityState === "hidden" && state.isQuizActive) {
+          if ((document.hidden || document.visibilityState === "hidden") && state.isQuizActive) {
             handleFocusViolation("Tab Switched or Browser Minimized");
           }
         });
 
+        // 3. Browser Window / Application Switch Detection (Alt+Tab, Cmd+Tab, clicking outside)
         window.addEventListener("blur", () => {
           if (state.isQuizActive) {
             handleFocusViolation("Browser Window Changed or Unfocused");
+          }
+        });
+
+        // 4. Page Unload / Hide Detection
+        window.addEventListener("pagehide", () => {
+          if (state.isQuizActive) {
+            handleFocusViolation("Browser Page Left or Closed");
+          }
+        });
+
+        // 5. Block Right-Click & Cheating Keyboard Shortcuts (Copy/Paste/DevTools/Escape) during active quiz
+        document.addEventListener("contextmenu", (e) => {
+          if (state.isQuizActive) {
+            e.preventDefault();
+            showToast("Right-click is disabled during Quiz War.", "warning");
+          }
+        });
+
+        document.addEventListener("keydown", (e) => {
+          if (!state.isQuizActive) return;
+          const key = (e.key || "").toLowerCase();
+          const isCtrlOrMeta = e.ctrlKey || e.metaKey;
+
+          if (
+            key === "f12" ||
+            (isCtrlOrMeta && e.shiftKey && (key === "i" || key === "j" || key === "c")) ||
+            (isCtrlOrMeta && (key === "c" || key === "v" || key === "x" || key === "u" || key === "s" || key === "p"))
+          ) {
+            e.preventDefault();
+            showToast("Keyboard shortcuts are disabled during the proctored quiz.", "warning");
           }
         });
 
@@ -1758,20 +1874,8 @@
             return;
           }
 
-          // 1. Check localStorage for existing attempt under this Name + Class combination
-          let existingAttempt = findPreviousAttemptByNameAndClass(rawName, rawClass);
-
-          // 2. Optionally check remote Google Sheet endpoint without blocking if unavailable
-          if (!existingAttempt) {
-            startBtn.disabled = true;
-            startBtn.classList.add("opacity-80");
-            const remoteAttempt = await checkRemoteAttemptsOptional(rawName, rawClass);
-            startBtn.disabled = false;
-            startBtn.classList.remove("opacity-80");
-            if (remoteAttempt) {
-              existingAttempt = remoteAttempt;
-            }
-          }
+          // Check localStorage immediately before requesting fullscreen so user-gesture token stays intact
+          const existingAttempt = findPreviousAttemptByNameAndClass(rawName, rawClass);
 
           if (existingAttempt) {
             const isDisqualified = String(existingAttempt.status || "").toLowerCase().includes("disqualified");
@@ -1781,7 +1885,7 @@
                 <div class="font-bold ${isDisqualified ? "text-rose-700" : "text-blue-700"} text-base">
                   ${isDisqualified ? "Disqualified — All Retry Chances Exhausted" : "Single Attempt Policy — Already Submitted"}
                 </div>
-                <p>An attempt for <strong>"${escapeHtml(existingAttempt.name || rawName)}"</strong> in class <strong>"${escapeHtml(existingAttempt.studentClass || rawClass)}"</strong> has already been recorded${isDisqualified ? " and permanently locked due to tab/window switching" : ""}.</p>
+                <p>An attempt for <strong>"${escapeHtml(existingAttempt.name || rawName)}"</strong> in class <strong>"${escapeHtml(existingAttempt.studentClass || rawClass)}"</strong> has already been recorded${isDisqualified ? " and permanently locked due to cheating/focus violations" : ""}.</p>
                 <div class="mt-2 p-3 rounded-lg bg-white border border-sky-200 grid grid-cols-1 sm:grid-cols-4 gap-2 text-xs">
                   <div><span class="text-slate-500">Class:</span> <strong class="text-slate-900">${escapeHtml(existingAttempt.studentClass || existingAttempt.className || "N/A")}</strong></div>
                   <div><span class="text-slate-500">Roll No:</span> <strong class="text-slate-900">${escapeHtml(existingAttempt.rollNumber || "N/A")}</strong></div>
@@ -1805,7 +1909,7 @@
             return;
           }
 
-          // Initialize fresh or resumed quiz attempt
+          // Initialize fresh or resumed quiz attempt and enter mandatory fullscreen immediately
           state.studentName = rawName;
           state.studentClass = rawClass;
           state.rollNumber = rawRoll;
@@ -1813,33 +1917,34 @@
 
           if (priorViolations > 0) {
             const left = MAX_RETRY_CHANCES - priorViolations + 1;
-            showToast(`Resuming with ${left} retry ${left === 1 ? "chance" : "chances"} remaining. Do not switch tabs!`, "warning");
+            showToast(`Resuming in fullscreen with ${left} retry ${left === 1 ? "chance" : "chances"} remaining. Do not exit fullscreen or switch tabs!`, "warning");
           }
 
-          startOrRestartQuizSession();
+          await startOrRestartQuizSession();
         });
 
-        // Retry Quiz Button on Violation Alert Screen
-        document.getElementById("retryQuizFromViolationBtn").addEventListener("click", () => {
+        // Retry Quiz Button on Violation Alert Screen (Re-enters fullscreen on click)
+        document.getElementById("retryQuizFromViolationBtn").addEventListener("click", async () => {
           const chancesLeft = MAX_RETRY_CHANCES - (state.retriesUsed - 1);
           if (chancesLeft <= 0) {
             showToast("No retry chances remaining.", "error");
             return;
           }
-          // Sync retriesUsed to exact count of retries consumed so far
           const consumedRetries = state.retriesUsed;
-          startOrRestartQuizSession();
-          // Display remaining retries accurately in header (2 -> 1 -> 0)
+          await startOrRestartQuizSession();
           const remainingAfterThisStart = Math.max(0, MAX_RETRY_CHANCES - consumedRetries);
           const badgeText = document.getElementById("proctorRetriesText");
           if (badgeText) {
-            badgeText.textContent = `Proctored • ${remainingAfterThisStart} ${remainingAfterThisStart === 1 ? "Retry" : "Retries"} Left`;
+            const fsTag = state.fullscreenActivated ? "Fullscreen Proctored" : "Proctored";
+            badgeText.textContent = `${fsTag} • ${remainingAfterThisStart} ${remainingAfterThisStart === 1 ? "Retry" : "Retries"} Left`;
           }
         });
 
         // Return to Start Screen from Termination Screen
-        const resetToStart = () => {
+        const resetToStart = async () => {
           state.isQuizActive = false;
+          state.fullscreenActivated = false;
+          await exitFullscreenSafely();
           document.getElementById("resultsScreen").classList.add("hidden");
           document.getElementById("quizScreen").classList.add("hidden");
           document.getElementById("terminationScreen").classList.add("hidden");
