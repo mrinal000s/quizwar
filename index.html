@@ -1,0 +1,1185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Quiz Whiz</title>
+  <!-- Load Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Load Google Font: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+          },
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* Crisp Lighter Sky-Blue & Royal Ocean Azure Design System */
+    body {
+      font-family: 'Inter', sans-serif;
+      background: linear-gradient(135deg, #e0f2fe 0%, #ebf5ff 50%, #f0f9ff 100%);
+      color: #0f172a;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .glass-card {
+      background: rgba(255, 255, 255, 0.86);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid #bae6fd;
+      box-shadow:
+        0 20px 45px -15px rgba(2, 132, 199, 0.14),
+        0 8px 20px -8px rgba(15, 23, 42, 0.05),
+        inset 0 1px 0 0 rgba(255, 255, 255, 0.95);
+    }
+
+    .primary-cta {
+      background: linear-gradient(135deg, #2563eb 0%, #0284c7 100%);
+      box-shadow:
+        0 10px 24px -5px rgba(37, 99, 235, 0.34),
+        inset 0 1px 0 0 rgba(255, 255, 255, 0.28);
+      transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .primary-cta:hover:not(:disabled) {
+      background: linear-gradient(135deg, #1d4ed8 0%, #0369a1 100%);
+      box-shadow:
+        0 14px 28px -5px rgba(37, 99, 235, 0.42),
+        inset 0 1px 0 0 rgba(255, 255, 255, 0.35);
+      transform: translateY(-1px);
+    }
+
+    .option-card {
+      background-color: rgba(255, 255, 255, 0.92);
+      border-color: #bae6fd;
+      color: #1e293b;
+      transition: all 0.18s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .option-card:hover {
+      border-color: #38bdf8;
+      background-color: #f0f9ff;
+      transform: translateY(-1px);
+      box-shadow: 0 6px 16px -6px rgba(2, 132, 199, 0.15);
+    }
+
+    .option-card.selected {
+      border-color: #2563eb;
+      background: linear-gradient(135deg, rgba(239, 246, 255, 0.98), rgba(219, 234, 254, 0.95));
+      box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.2), 0 8px 20px -6px rgba(37, 99, 235, 0.16);
+    }
+
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes auroraDrift {
+      0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+      50% { transform: translate3d(3%, -2%, 0) scale(1.06); }
+    }
+
+    .aurora-layer {
+      animation: auroraDrift 18s ease-in-out infinite;
+    }
+
+    .animate-fade-up {
+      animation: fadeSlideUp 0.28s ease-out forwards;
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #e0f2fe; }
+    ::-webkit-scrollbar-thumb { background: #7dd3fc; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #2563eb; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col text-slate-900 relative overflow-x-hidden selection:bg-blue-500/20 selection:text-blue-950">
+
+  <!-- Animated 3D Perspective Grid, Volumetric Aurora & Floating Prisms Backdrop -->
+  <canvas id="aiBackdropCanvas" class="fixed inset-0 w-full h-full pointer-events-none z-0"></canvas>
+  <div class="aurora-layer fixed inset-0 pointer-events-none z-0 bg-[radial-gradient(ellipse_65%_50%_at_18%_15%,rgba(56,189,248,0.22),transparent_60%),radial-gradient(ellipse_55%_45%_at_82%_80%,rgba(37,99,235,0.12),transparent_60%),radial-gradient(circle_at_50%_45%,rgba(14,165,233,0.1),transparent_55%)]"></div>
+
+  <!-- Top Navigation Header (Student-Only View) -->
+  <header class="sticky top-0 z-30 bg-white/80 backdrop-blur-xl border-b border-sky-200/80">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-blue-600 via-sky-500 to-cyan-500 text-white flex items-center justify-center shadow-md shadow-blue-600/25 border border-white/40 shrink-0">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9.75 3.104v5.714a2.25 2.25 0 01-.659 1.591L5 14.5M9.75 3.104c-.251.023-.501.05-.75.082m.75-.082a24.301 24.301 0 014.5 0m0 0v5.714c0 .597.237 1.17.659 1.591L19.8 15.3M14.25 3.104c.251.023.501.05.75.082M19.8 15.3l-1.57.393A9.065 9.065 0 0112 15a9.065 9.065 0 00-6.23-.693L5 14.5m14.8.8l1.402 1.402c1.232 1.232.65 3.318-1.067 3.611A48.309 48.309 0 0112 21c-2.773 0-5.491-.235-8.135-.687-1.718-.293-2.3-2.379-1.067-3.61L5 14.5" />
+          </svg>
+        </div>
+        <div>
+          <h1 class="font-bold text-base sm:text-lg tracking-tight text-slate-900 leading-tight">Quiz Whiz</h1>
+          <p class="text-xs text-slate-600 hidden sm:block">10 Mandatory MCQs • 5 Marks Each • Single Attempt Policy</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 sm:gap-3">
+        <!-- Sheet Sync Status Pill -->
+        <div id="headerSyncPill" class="flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-sky-50 text-sky-800 border border-sky-200">
+          <span id="headerSyncDot" class="w-2 h-2 rounded-full bg-blue-600 shadow-[0_0_8px_rgba(37,99,235,0.65)]"></span>
+          <span id="headerSyncText">System Ready</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Toast Notification Container (Replaces native alert) -->
+  <div id="toastContainer" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+  <!-- Main Content Container -->
+  <main class="relative z-10 flex-1 max-w-4xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-10">
+
+    <!-- ==================== SCREEN 1: START SCREEN ("Fill the Details") ==================== -->
+    <section id="startScreen" class="animate-fade-up space-y-6">
+      <div class="glass-card rounded-2xl p-6 sm:p-8">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-sky-100">
+          <div>
+            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-blue-50 text-blue-700 border border-blue-200 mb-2.5">
+              Quiz Whiz • Artificial Intelligence Challenge
+            </span>
+            <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">Fill the Details</h2>
+            <p class="text-sm text-slate-600 mt-1">
+              Enter your full name and class to start. Only <strong class="text-blue-600 font-semibold">one attempt</strong> is permitted per student name.
+            </p>
+          </div>
+          <div class="flex sm:flex-col items-center sm:items-end justify-between bg-sky-50/90 px-4 py-3 rounded-xl border border-sky-200 shrink-0">
+            <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Total Marks</span>
+            <span class="text-2xl font-extrabold bg-gradient-to-r from-blue-600 to-sky-500 bg-clip-text text-transparent">50 <span class="text-xs font-semibold text-slate-500">pts</span></span>
+          </div>
+        </div>
+
+        <!-- Quiz Info Strip -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 my-6">
+          <div class="flex items-center gap-3 p-3.5 rounded-xl bg-sky-50/80 border border-sky-200/80">
+            <div class="w-9 h-9 rounded-lg bg-sky-500/15 text-sky-700 border border-sky-300 flex items-center justify-center font-bold text-sm shrink-0">10</div>
+            <div>
+              <div class="text-xs font-bold text-slate-900">10 AI Questions</div>
+              <div class="text-[11px] text-slate-600">Every question mandatory</div>
+            </div>
+          </div>
+          <div class="flex items-center gap-3 p-3.5 rounded-xl bg-blue-50/80 border border-blue-200/80">
+            <div class="w-9 h-9 rounded-lg bg-blue-600/15 text-blue-700 border border-blue-300 flex items-center justify-center font-bold text-sm shrink-0">+5</div>
+            <div>
+              <div class="text-xs font-bold text-slate-900">5 Marks Each</div>
+              <div class="text-[11px] text-slate-600">No negative marking</div>
+            </div>
+          </div>
+          <div class="flex items-center gap-3 p-3.5 rounded-xl bg-sky-50/80 border border-sky-200/80">
+            <div class="w-9 h-9 rounded-lg bg-sky-500/15 text-sky-700 border border-sky-300 flex items-center justify-center font-bold text-sm shrink-0">1x</div>
+            <div>
+              <div class="text-xs font-bold text-slate-900">Single Attempt</div>
+              <div class="text-[11px] text-slate-600">Locked after submission</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Student Details Form -->
+        <form id="startForm" class="space-y-5" novalidate>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label for="studentNameInput" class="block text-sm font-semibold text-slate-800 mb-1.5">
+                Student Name <span class="text-blue-600">*</span>
+              </label>
+              <input
+                type="text"
+                id="studentNameInput"
+                required
+                autocomplete="name"
+                placeholder="e.g., Aarav Sharma"
+                class="w-full px-4 py-3 rounded-xl border border-sky-200 bg-white text-slate-900 placeholder-slate-400 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-blue-500/35 focus:border-blue-600 transition shadow-sm"
+              />
+            </div>
+
+            <div>
+              <label for="studentClassInput" class="block text-sm font-semibold text-slate-800 mb-1.5">
+                Class <span class="text-blue-600">*</span>
+              </label>
+              <input
+                type="text"
+                id="studentClassInput"
+                required
+                placeholder="e.g., Class 10-A / B.Tech CSE"
+                class="w-full px-4 py-3 rounded-xl border border-sky-200 bg-white text-slate-900 placeholder-slate-400 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-blue-500/35 focus:border-blue-600 transition shadow-sm"
+              />
+            </div>
+          </div>
+
+          <!-- Inline Validation / Single-Attempt Alert Card -->
+          <div id="startAlertBox" class="hidden rounded-xl p-4 border text-sm"></div>
+
+          <button
+            type="submit"
+            id="startQuizBtn"
+            class="primary-cta w-full py-3.5 px-6 rounded-xl text-white font-bold text-base flex items-center justify-center gap-2 cursor-pointer active:scale-[0.99]"
+          >
+            <span>Start Quiz</span>
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6" />
+            </svg>
+          </button>
+        </form>
+      </div>
+    </section>
+
+    <!-- ==================== SCREEN 2: QUIZ QUESTIONS ==================== -->
+    <section id="quizScreen" class="hidden animate-fade-up space-y-5">
+      <!-- Top Student Pill & Progress Bar -->
+      <div class="glass-card rounded-2xl p-4 sm:p-5">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-3">
+          <div class="flex items-center gap-2.5">
+            <div id="studentAvatar" class="w-9 h-9 rounded-xl bg-gradient-to-br from-blue-600 to-sky-500 text-white font-bold text-sm flex items-center justify-center uppercase shadow-sm border border-white/40">
+              ST
+            </div>
+            <div>
+              <div id="activeStudentName" class="text-sm font-bold text-slate-900 leading-tight">Student Name</div>
+              <div id="activeStudentClass" class="text-xs font-medium text-slate-600">Class</div>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-2">
+            <span class="px-3 py-1 rounded-lg bg-blue-50 text-blue-700 text-xs font-bold border border-blue-200">
+              5 Marks
+            </span>
+            <span id="questionCounterBadge" class="px-3 py-1 rounded-lg bg-sky-50 text-sky-900 border border-sky-200 text-xs font-bold">
+              Question 1 of 10
+            </span>
+          </div>
+        </div>
+
+        <!-- Progress Bar -->
+        <div class="w-full bg-sky-100 h-2.5 rounded-full overflow-hidden border border-sky-200/80">
+          <div id="quizProgressBar" class="bg-gradient-to-r from-blue-600 to-sky-400 h-full rounded-full transition-all duration-300 shadow-[0_0_10px_rgba(37,99,235,0.4)]" style="width: 10%"></div>
+        </div>
+      </div>
+
+      <!-- Question & Options Card -->
+      <div class="glass-card rounded-2xl p-6 sm:p-8">
+        <div class="flex items-center gap-2 mb-3">
+          <span id="questionTopicBadge" class="px-2.5 py-1 rounded-md text-xs font-semibold bg-sky-100 text-sky-800 border border-sky-200">
+            Machine Learning
+          </span>
+          <span class="text-xs text-blue-600 font-semibold">* Mandatory</span>
+        </div>
+
+        <h3 id="questionText" class="text-lg sm:text-xl font-bold text-slate-900 leading-snug mb-6">
+          Question text
+        </h3>
+
+        <!-- 4 MCQ Options -->
+        <div id="optionsContainer" class="space-y-3" role="radiogroup" aria-labelledby="questionText"></div>
+
+        <!-- Navigation Buttons -->
+        <div class="mt-8 pt-5 border-t border-sky-100 flex items-center justify-between gap-3">
+          <button
+            type="button"
+            id="prevQuestionBtn"
+            class="px-4 py-3 rounded-xl border border-sky-200 bg-white hover:bg-sky-50 text-slate-700 text-sm font-semibold transition cursor-pointer disabled:opacity-40 disabled:pointer-events-none"
+          >
+            &larr; Previous
+          </button>
+
+          <button
+            type="button"
+            id="nextQuestionBtn"
+            disabled
+            class="primary-cta px-6 py-3 rounded-xl disabled:bg-none disabled:bg-slate-200 disabled:text-slate-400 disabled:shadow-none disabled:cursor-not-allowed text-white text-sm font-bold flex items-center gap-2 cursor-pointer"
+          >
+            <span id="nextBtnLabel">Next Question</span>
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+            </svg>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SCREEN 3: RESULTS & REVIEW ==================== -->
+    <section id="resultsScreen" class="hidden animate-fade-up space-y-6">
+      <!-- Score Card -->
+      <div class="glass-card rounded-2xl p-6 sm:p-8 text-center relative overflow-hidden">
+        <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full text-xs font-bold bg-sky-100 text-sky-800 border border-sky-200 mb-3">
+          <svg class="w-4 h-4 text-blue-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+          </svg>
+          <span>Quiz Submitted & Single Attempt Locked</span>
+        </div>
+
+        <h2 id="resultStudentHeading" class="text-2xl sm:text-3xl font-extrabold text-slate-900">Assessment Summary</h2>
+        <p id="resultClassSubheading" class="text-sm text-slate-600 mt-1">Class: —</p>
+
+        <!-- Total Score Badge -->
+        <div class="my-6 inline-flex flex-col items-center justify-center px-9 py-5 rounded-2xl bg-gradient-to-br from-blue-600 via-sky-600 to-cyan-500 text-white shadow-xl shadow-blue-600/25 border border-white/30">
+          <span class="text-xs uppercase tracking-widest font-semibold text-sky-100">Total Score</span>
+          <div class="text-4xl sm:text-5xl font-extrabold mt-1 tracking-tight">
+            <span id="finalScoreValue">0</span><span class="text-2xl text-sky-100 font-semibold"> / 50</span>
+          </div>
+          <span id="finalPercentageBadge" class="mt-2 px-3 py-0.5 rounded-full text-xs font-bold bg-white/20 text-white border border-white/25">
+            0% Score
+          </span>
+        </div>
+
+        <!-- Correct / Incorrect Summary -->
+        <div class="grid grid-cols-3 gap-3 max-w-lg mx-auto">
+          <div class="p-3 rounded-xl bg-sky-50 border border-sky-200">
+            <div id="correctCountStat" class="text-xl font-extrabold text-sky-700">0</div>
+            <div class="text-xs font-semibold text-sky-800">Correct (+5)</div>
+          </div>
+          <div class="p-3 rounded-xl bg-rose-50 border border-rose-200">
+            <div id="incorrectCountStat" class="text-xl font-extrabold text-rose-600">0</div>
+            <div class="text-xs font-semibold text-rose-700">Incorrect (0)</div>
+          </div>
+          <div class="p-3 rounded-xl bg-blue-50 border border-blue-200">
+            <div class="text-xl font-extrabold text-blue-600">10 / 10</div>
+            <div class="text-xs font-semibold text-blue-800">Answered</div>
+          </div>
+        </div>
+
+        <!-- Google Sheet Sync Status Bar + Retry Sync Button -->
+        <div id="resultSyncStatusBox" class="mt-6 max-w-xl mx-auto p-3.5 rounded-xl bg-sky-50/90 border border-sky-200 text-xs sm:text-sm flex flex-wrap items-center justify-between gap-3 text-left">
+          <div class="flex items-center gap-2.5">
+            <span id="sheetSyncSpinner" class="w-2.5 h-2.5 rounded-full bg-blue-600 shrink-0"></span>
+            <span id="sheetSyncMessage" class="font-semibold text-slate-800">Saved to Google Sheet</span>
+          </div>
+          <div class="flex items-center gap-3">
+            <button type="button" id="retrySyncBtn" class="hidden px-2.5 py-1 rounded-lg bg-blue-100 hover:bg-blue-200 text-blue-700 border border-blue-300 text-xs font-bold transition cursor-pointer">
+              Retry Sync
+            </button>
+          </div>
+        </div>
+
+        <div class="mt-6 flex flex-wrap items-center justify-center gap-3">
+          <button
+            type="button"
+            id="returnToStartBtn"
+            class="px-5 py-2.5 rounded-xl border border-sky-200 bg-white hover:bg-sky-50 text-slate-800 text-sm font-semibold transition cursor-pointer shadow-sm"
+          >
+            Back to Start Screen
+          </button>
+        </div>
+      </div>
+
+      <!-- Detailed Answer Breakdown -->
+      <div class="glass-card rounded-2xl p-6 sm:p-8">
+        <div class="flex items-center justify-between mb-5">
+          <div>
+            <h3 class="text-lg font-bold text-slate-900">Question-by-Question Review</h3>
+            <p class="text-xs text-slate-600">Review your selected options and correct answers</p>
+          </div>
+          <span class="text-xs font-semibold px-2.5 py-1 rounded-lg bg-blue-50 text-blue-700 border border-blue-200">5 Marks / Question</span>
+        </div>
+
+        <div id="reviewListContainer" class="space-y-4"></div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Standalone, Zero-Blocking Application Script -->
+  <script>
+    (function () {
+      "use strict";
+
+      // =========================================================================
+      // 1. CONFIGURATION & CONSTANTS
+      // =========================================================================
+      const WEB_APP_URL = "https://script.google.com/macros/s/AKfycbyYt4933oneWFOMADy2Pd8M8NkDFNgOSjaBeo6Emt3J6BjRNHfDfjqiTNMUGN6VGNi0hA/exec";
+      const STORAGE_KEY = "ai_quiz_student_attempts_v1";
+      const MARKS_PER_QUESTION = 5;
+
+      // 10 Mandatory AI MCQ Questions (5 Marks Each = 50 Marks Total)
+      const AI_QUESTIONS = [
+        {
+          id: 1,
+          topic: "AI Foundations",
+          question: "What does the acronym 'AI' stand for in computer science?",
+          options: [
+            "Automated Interface",
+            "Artificial Intelligence",
+            "Algorithmic Integration",
+            "Analytical Informatics"
+          ],
+          correctIndex: 1
+        },
+        {
+          id: 2,
+          topic: "Machine Learning",
+          question: "Which type of Machine Learning trains a model using labeled input-output pairs?",
+          options: [
+            "Unsupervised Learning",
+            "Reinforcement Learning",
+            "Supervised Learning",
+            "Self-Organizing Clustering"
+          ],
+          correctIndex: 2
+        },
+        {
+          id: 3,
+          topic: "Neural Networks",
+          question: "Artificial Neural Networks are structurally inspired by which biological system?",
+          options: [
+            "The human circulatory system",
+            "The human brain and biological neurons",
+            "Plant photosynthesis cells",
+            "DNA double-helix strands"
+          ],
+          correctIndex: 1
+        },
+        {
+          id: 4,
+          topic: "Large Language Models",
+          question: "In Generative AI, what does 'LLM' stand for?",
+          options: [
+            "Linear Logic Module",
+            "Layered Learning Machine",
+            "Large Language Model",
+            "Low-Latency Memory"
+          ],
+          correctIndex: 2
+        },
+        {
+          id: 5,
+          topic: "Natural Language Processing",
+          question: "Which branch of AI enables computers to understand, interpret, and generate human language?",
+          options: [
+            "Computer Vision (CV)",
+            "Natural Language Processing (NLP)",
+            "Robotic Process Automation (RPA)",
+            "Edge Telemetry"
+          ],
+          correctIndex: 1
+        },
+        {
+          id: 6,
+          topic: "Computer Vision",
+          question: "Which deep learning architecture is most widely used for image recognition and Computer Vision tasks?",
+          options: [
+            "Convolutional Neural Network (CNN)",
+            "Linear Regression Tree",
+            "K-Means Hash Table",
+            "Relational SQL Engine"
+          ],
+          correctIndex: 0
+        },
+        {
+          id: 7,
+          topic: "Reinforcement Learning",
+          question: "How does an agent learn optimal actions in Reinforcement Learning?",
+          options: [
+            "By memorizing static spreadsheets",
+            "Through trial and error using rewards and penalties from an environment",
+            "By sorting alphabetical text files",
+            "By compressing image pixels"
+          ],
+          correctIndex: 1
+        },
+        {
+          id: 8,
+          topic: "Turing Test",
+          question: "Who proposed the famous 'Turing Test' in 1950 to evaluate a machine's ability to exhibit human-like intelligence?",
+          options: [
+            "John McCarthy",
+            "Geoffrey Hinton",
+            "Alan Turing",
+            "Marvin Minsky"
+          ],
+          correctIndex: 2
+        },
+        {
+          id: 9,
+          topic: "Model Evaluation",
+          question: "What happens when a machine learning model memorizes training data too closely and performs poorly on new, unseen data?",
+          options: [
+            "Underfitting",
+            "Overfitting",
+            "Tokenization",
+            "Normalization"
+          ],
+          correctIndex: 1
+        },
+        {
+          id: 10,
+          topic: "AI Ethics",
+          question: "What is 'Algorithmic Bias' in Artificial Intelligence systems?",
+          options: [
+            "When a processor overheats during training",
+            "Systematic and unfair discrimination caused by skewed training data or flawed assumptions",
+            "Increasing GPU clock speed for faster inference",
+            "Encrypting model weights for security"
+          ],
+          correctIndex: 1
+        }
+      ];
+
+      // =========================================================================
+      // 2. APPLICATION STATE
+      // =========================================================================
+      const state = {
+        studentName: "",
+        studentClass: "",
+        currentQuestionIndex: 0,
+        answers: new Array(AI_QUESTIONS.length).fill(null),
+        recordedAttempts: [],
+        lastSubmittedPayload: null,
+        lastSyncStatus: "Ready"
+      };
+
+      // =========================================================================
+      // 3. LOCAL STORAGE & HELPER UTILITIES
+      // =========================================================================
+      function normalizeName(name) {
+        return String(name || "").trim().toLowerCase().replace(/\s+/g, " ");
+      }
+
+      function escapeHtml(str) {
+        return String(str ?? "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#039;");
+      }
+
+      function loadRecordedAttempts() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return [];
+          const parsed = JSON.parse(raw);
+          return Array.isArray(parsed) ? parsed : [];
+        } catch (err) {
+          console.warn("Could not read localStorage:", err);
+          return [];
+        }
+      }
+
+      function saveRecordedAttempts(list) {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
+        } catch (err) {
+          console.warn("Could not write to localStorage:", err);
+        }
+      }
+
+      function findPreviousAttemptByName(name) {
+        const target = normalizeName(name);
+        if (!target) return null;
+        return state.recordedAttempts.find(
+          (item) => normalizeName(item.name || item.studentName) === target
+        ) || null;
+      }
+
+      function showToast(message, type = "info") {
+        const container = document.getElementById("toastContainer");
+        if (!container) return;
+        const toast = document.createElement("div");
+        const styles = {
+          info: "bg-white text-slate-900 border-sky-200",
+          success: "bg-sky-50 text-sky-900 border-sky-300",
+          error: "bg-rose-50 text-rose-900 border-rose-300",
+          warning: "bg-blue-50 text-blue-900 border-blue-300"
+        };
+        toast.className = `pointer-events-auto px-4 py-3 rounded-xl shadow-lg border text-xs sm:text-sm font-semibold animate-fade-up ${styles[type] || styles.info}`;
+        toast.textContent = message;
+        container.appendChild(toast);
+        setTimeout(() => {
+          toast.style.opacity = "0";
+          toast.style.transition = "opacity 0.25s ease";
+          setTimeout(() => toast.remove(), 250);
+        }, 3500);
+      }
+
+      // =========================================================================
+      // 4. SLEEK 3D PERSPECTIVE CYBER-GRID, AURORA BEAMS & FLOATING PRISMS
+      // =========================================================================
+      function initArchitecturalBackdrop() {
+        const canvas = document.getElementById("aiBackdropCanvas");
+        if (!canvas) return;
+        const ctx = canvas.getContext("2d");
+        if (!ctx) return;
+
+        let width = (canvas.width = window.innerWidth);
+        let height = (canvas.height = window.innerHeight);
+        let pointerX = width * 0.5;
+        let pointerY = height * 0.4;
+        let smoothX = pointerX;
+        let smoothY = pointerY;
+
+        window.addEventListener("resize", () => {
+          width = canvas.width = window.innerWidth;
+          height = canvas.height = window.innerHeight;
+        });
+
+        window.addEventListener("mousemove", (e) => {
+          pointerX = e.clientX;
+          pointerY = e.clientY;
+        }, { passive: true });
+
+        // Floating geometric glass prisms in royal blue, ocean azure & sky blue
+        const prismCount = Math.min(18, Math.max(10, Math.floor(width / 95)));
+        const prisms = Array.from({ length: prismCount }, (_, i) => ({
+          x: Math.random() * width,
+          y: Math.random() * height,
+          size: 16 + Math.random() * 28,
+          rot: Math.random() * Math.PI * 2,
+          rotSpeed: (Math.random() - 0.5) * 0.005,
+          vx: (Math.random() - 0.5) * 0.22,
+          vy: -0.12 - Math.random() * 0.25,
+          sides: i % 2 === 0 ? 4 : 6,
+          depth: 0.3 + Math.random() * 0.7,
+          hue: i % 3 === 0 ? "37, 99, 235" : i % 3 === 1 ? "2, 132, 199" : "56, 189, 248"
+        }));
+
+        // Light pulses traveling along the perspective floor grid
+        const pulses = Array.from({ length: 7 }, (_, i) => ({
+          lane: i - 3,
+          progress: Math.random(),
+          speed: 0.003 + Math.random() * 0.0025
+        }));
+
+        let gridOffset = 0;
+
+        function drawPolygon(cx, cy, radius, sides, rotation) {
+          ctx.beginPath();
+          for (let s = 0; s < sides; s++) {
+            const angle = rotation + (s * Math.PI * 2) / sides;
+            const px = cx + Math.cos(angle) * radius;
+            const py = cy + Math.sin(angle) * radius;
+            if (s === 0) ctx.moveTo(px, py);
+            else ctx.lineTo(px, py);
+          }
+          ctx.closePath();
+        }
+
+        function render() {
+          ctx.clearRect(0, 0, width, height);
+
+          // Smooth pointer parallax interpolation
+          smoothX += (pointerX - smoothX) * 0.04;
+          smoothY += (pointerY - smoothY) * 0.04;
+          const parallaxX = (smoothX - width * 0.5) * 0.035;
+          const parallaxY = (smoothY - height * 0.5) * 0.025;
+
+          // 1. Subtle Top Architectural Micro-Dot Matrix
+          const dotSpacing = 44;
+          const maxDotY = height * 0.58;
+          ctx.fillStyle = "rgba(2, 132, 199, 0.14)";
+          for (let gx = (parallaxX % dotSpacing); gx < width; gx += dotSpacing) {
+            for (let gy = 24; gy < maxDotY; gy += dotSpacing) {
+              ctx.fillRect(gx, gy, 1.4, 1.4);
+            }
+          }
+
+          // 2. 3D Perspective Horizon Grid at bottom half of viewport
+          const horizonY = height * 0.56 + parallaxY * 0.4;
+          const vanishX = width * 0.5 + parallaxX * 1.6;
+          const bottomY = height + 10;
+          const gridHeight = bottomY - horizonY;
+
+          // Soft horizon glow band
+          const horizonGlow = ctx.createLinearGradient(0, horizonY - 40, 0, horizonY + 80);
+          horizonGlow.addColorStop(0, "rgba(56, 189, 248, 0)");
+          horizonGlow.addColorStop(0.5, "rgba(56, 189, 248, 0.18)");
+          horizonGlow.addColorStop(1, "rgba(37, 99, 235, 0)");
+          ctx.fillStyle = horizonGlow;
+          ctx.fillRect(0, horizonY - 40, width, 120);
+
+          // Radiating longitudinal perspective lines
+          const numRays = 18;
+          for (let i = -numRays; i <= numRays; i++) {
+            const spread = i * (width / 11);
+            const bottomX = vanishX + spread * 2.8;
+            const edgeFade = Math.max(0, 1 - Math.abs(i) / (numRays + 1));
+            ctx.beginPath();
+            ctx.moveTo(vanishX + spread * 0.14, horizonY);
+            ctx.lineTo(bottomX, bottomY);
+            ctx.strokeStyle = `rgba(2, 132, 199, ${0.2 * edgeFade})`;
+            ctx.lineWidth = 1;
+            ctx.stroke();
+          }
+
+          // Moving horizontal perspective cross-lines
+          gridOffset = (gridOffset + 0.0032) % 1;
+          const rowCount = 11;
+          for (let r = 0; r < rowCount; r++) {
+            const t = (r + gridOffset) / rowCount;
+            const eased = t * t;
+            const y = horizonY + eased * gridHeight;
+            ctx.beginPath();
+            ctx.moveTo(0, y);
+            ctx.lineTo(width, y);
+            ctx.strokeStyle = `rgba(14, 165, 233, ${0.22 * eased})`;
+            ctx.lineWidth = 1;
+            ctx.stroke();
+          }
+
+          // Traveling royal-blue & ocean-azure light pulses along floor lanes
+          for (let p = 0; p < pulses.length; p++) {
+            const pulse = pulses[p];
+            pulse.progress += pulse.speed;
+            if (pulse.progress > 1) pulse.progress = 0;
+
+            const t1 = pulse.progress * pulse.progress;
+            const t2 = Math.min(1, (pulse.progress + 0.08) * (pulse.progress + 0.08));
+            const spread = pulse.lane * (width / 11);
+
+            const x1 = vanishX + spread * (0.14 + 2.66 * t1);
+            const y1 = horizonY + t1 * gridHeight;
+            const x2 = vanishX + spread * (0.14 + 2.66 * t2);
+            const y2 = horizonY + t2 * gridHeight;
+
+            const isRoyalPulse = p % 2 === 0;
+            const beamGrad = ctx.createLinearGradient(x1, y1, x2, y2);
+            beamGrad.addColorStop(0, isRoyalPulse ? "rgba(37, 99, 235, 0)" : "rgba(2, 132, 199, 0)");
+            beamGrad.addColorStop(1, isRoyalPulse ? `rgba(37, 99, 235, ${0.5 * t2})` : `rgba(2, 132, 199, ${0.5 * t2})`);
+
+            ctx.beginPath();
+            ctx.moveTo(x1, y1);
+            ctx.lineTo(x2, y2);
+            ctx.strokeStyle = beamGrad;
+            ctx.lineWidth = 2;
+            ctx.stroke();
+          }
+
+          // 3. Floating Translucent Geometric Glass Prisms
+          for (let i = 0; i < prisms.length; i++) {
+            const pr = prisms[i];
+            pr.x += pr.vx;
+            pr.y += pr.vy;
+            pr.rot += pr.rotSpeed;
+
+            if (pr.y < -50) {
+              pr.y = height + 40;
+              pr.x = Math.random() * width;
+            }
+            if (pr.x < -50) pr.x = width + 40;
+            if (pr.x > width + 50) pr.x = -40;
+
+            const drawX = pr.x + parallaxX * pr.depth;
+            const drawY = pr.y + parallaxY * pr.depth;
+
+            ctx.save();
+            drawPolygon(drawX, drawY, pr.size, pr.sides, pr.rot);
+            ctx.fillStyle = `rgba(${pr.hue}, 0.07)`;
+            ctx.fill();
+            ctx.strokeStyle = `rgba(${pr.hue}, 0.28)`;
+            ctx.lineWidth = 1.2;
+            ctx.stroke();
+            ctx.restore();
+          }
+
+          requestAnimationFrame(render);
+        }
+
+        requestAnimationFrame(render);
+      }
+
+      // =========================================================================
+      // 5. GOOGLE SHEETS SYNC (NO-CORS + TEXT/PLAIN TO AVOID PREFLIGHT BLOCKS)
+      // =========================================================================
+      async function syncPayloadToGoogleSheet(payload) {
+        const syncMsg = document.getElementById("sheetSyncMessage");
+        const syncSpinner = document.getElementById("sheetSyncSpinner");
+        const retryBtn = document.getElementById("retrySyncBtn");
+        const headerDot = document.getElementById("headerSyncDot");
+        const headerText = document.getElementById("headerSyncText");
+
+        if (syncMsg) syncMsg.textContent = "Saving score to Google Sheet...";
+        if (syncSpinner) syncSpinner.className = "w-2.5 h-2.5 rounded-full bg-blue-600 animate-ping shrink-0";
+        if (retryBtn) retryBtn.classList.add("hidden");
+
+        try {
+          await fetch(WEB_APP_URL, {
+            method: "POST",
+            mode: "no-cors",
+            headers: {
+              "Content-Type": "text/plain;charset=utf-8"
+            },
+            body: JSON.stringify(payload)
+          });
+
+          payload.syncStatus = "Synced";
+          state.lastSyncStatus = `Synced (${new Date().toLocaleTimeString()})`;
+
+          const idx = state.recordedAttempts.findIndex(
+            (a) => normalizeName(a.name) === normalizeName(payload.name)
+          );
+          if (idx !== -1) {
+            state.recordedAttempts[idx].syncStatus = "Synced";
+            saveRecordedAttempts(state.recordedAttempts);
+          }
+
+          if (syncMsg) syncMsg.textContent = "Saved to Google Sheet";
+          if (syncSpinner) syncSpinner.className = "w-2.5 h-2.5 rounded-full bg-blue-600 shadow-[0_0_8px_rgba(37,99,235,0.75)] shrink-0";
+          if (headerDot) headerDot.className = "w-2 h-2 rounded-full bg-blue-600 shadow-[0_0_8px_rgba(37,99,235,0.75)]";
+          if (headerText) headerText.textContent = "Response Saved";
+        } catch (err) {
+          console.error("Google Sheet sync error:", err);
+          payload.syncStatus = "Failed";
+          state.lastSyncStatus = "Sync Failed (Check Network)";
+
+          const idx = state.recordedAttempts.findIndex(
+            (a) => normalizeName(a.name) === normalizeName(payload.name)
+          );
+          if (idx !== -1) {
+            state.recordedAttempts[idx].syncStatus = "Failed";
+            saveRecordedAttempts(state.recordedAttempts);
+          }
+
+          if (syncMsg) syncMsg.textContent = "Could not reach Google Sheet (Saved locally)";
+          if (syncSpinner) syncSpinner.className = "w-2.5 h-2.5 rounded-full bg-rose-500 shrink-0";
+          if (retryBtn) retryBtn.classList.remove("hidden");
+          if (headerDot) headerDot.className = "w-2 h-2 rounded-full bg-rose-500";
+          if (headerText) headerText.textContent = "Offline Mode";
+        }
+      }
+
+      // Optional non-blocking check against Google Apps Script doGet (if implemented)
+      async function checkRemoteAttemptsOptional(studentName) {
+        try {
+          const controller = new AbortController();
+          const timeoutId = setTimeout(() => controller.abort(), 2200);
+          const response = await fetch(`${WEB_APP_URL}?action=check&name=${encodeURIComponent(studentName)}`, {
+            method: "GET",
+            signal: controller.signal
+          });
+          clearTimeout(timeoutId);
+          if (!response.ok) return null;
+          const data = await response.json();
+          if (data && data.exists && data.attempt) {
+            return data.attempt;
+          }
+        } catch (_) {
+          // Ignore CORS or unsupported doGet errors gracefully
+        }
+        return null;
+      }
+
+      // =========================================================================
+      // 6. UI RENDERING FUNCTIONS
+      // =========================================================================
+      function showStartAlert(html, variant = "error") {
+        const box = document.getElementById("startAlertBox");
+        if (!box) return;
+        box.classList.remove("hidden");
+        if (variant === "locked") {
+          box.className = "rounded-xl p-4 border text-sm bg-sky-50 border-sky-300 text-slate-800";
+        } else {
+          box.className = "rounded-xl p-4 border text-sm bg-rose-50 border-rose-300 text-rose-900";
+        }
+        box.innerHTML = html;
+      }
+
+      function hideStartAlert() {
+        const box = document.getElementById("startAlertBox");
+        if (!box) return;
+        box.classList.add("hidden");
+        box.innerHTML = "";
+      }
+
+      function renderCurrentQuestion() {
+        const qIndex = state.currentQuestionIndex;
+        const qObj = AI_QUESTIONS[qIndex];
+        const selectedOption = state.answers[qIndex];
+        const hasSelection = selectedOption !== null && selectedOption !== undefined;
+
+        document.getElementById("questionCounterBadge").textContent = `Question ${qIndex + 1} of ${AI_QUESTIONS.length}`;
+        document.getElementById("quizProgressBar").style.width = `${((qIndex + 1) / AI_QUESTIONS.length) * 100}%`;
+        document.getElementById("questionTopicBadge").textContent = qObj.topic;
+        document.getElementById("questionText").textContent = `${qIndex + 1}. ${qObj.question}`;
+
+        // Update Previous & Next/Submit button states
+        const prevBtn = document.getElementById("prevQuestionBtn");
+        const nextBtn = document.getElementById("nextQuestionBtn");
+        const nextLabel = document.getElementById("nextBtnLabel");
+
+        prevBtn.disabled = qIndex === 0;
+        nextBtn.disabled = !hasSelection;
+        nextLabel.textContent = qIndex === AI_QUESTIONS.length - 1 ? "Submit Quiz & View Score" : "Next Question";
+
+        // Render options
+        const optionsContainer = document.getElementById("optionsContainer");
+        optionsContainer.innerHTML = "";
+        const letters = ["A", "B", "C", "D"];
+
+        qObj.options.forEach((optText, idx) => {
+          const isSelected = selectedOption === idx;
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.setAttribute("role", "radio");
+          btn.setAttribute("aria-checked", isSelected ? "true" : "false");
+          btn.className = `option-card w-full text-left p-4 rounded-xl border-2 flex items-center gap-3.5 cursor-pointer ${
+            isSelected ? "selected" : ""
+          }`;
+
+          btn.innerHTML = `
+            <span class="w-8 h-8 rounded-lg flex items-center justify-center text-xs font-bold shrink-0 transition ${
+              isSelected
+                ? "bg-gradient-to-br from-blue-600 to-sky-600 text-white shadow-sm"
+                : "bg-sky-50 text-sky-800 border border-sky-200"
+            }">
+              ${letters[idx]}
+            </span>
+            <span class="text-sm sm:text-base font-medium leading-snug ${isSelected ? "text-slate-950 font-semibold" : "text-slate-800"}">
+              ${escapeHtml(optText)}
+            </span>
+          `;
+
+          btn.addEventListener("click", () => {
+            state.answers[qIndex] = idx;
+            renderCurrentQuestion();
+          });
+
+          optionsContainer.appendChild(btn);
+        });
+      }
+
+      async function finalizeAndSubmitQuiz() {
+        let correctCount = 0;
+        const letters = ["A", "B", "C", "D"];
+
+        const answerSummaryParts = AI_QUESTIONS.map((q, idx) => {
+          const chosen = state.answers[idx];
+          const isCorrect = chosen === q.correctIndex;
+          if (isCorrect) correctCount++;
+          return `Q${idx + 1}:${letters[chosen] || "-"}(${isCorrect ? "✓" : "✗"})`;
+        });
+
+        const incorrectCount = AI_QUESTIONS.length - correctCount;
+        const score = correctCount * MARKS_PER_QUESTION;
+        const maxMarks = AI_QUESTIONS.length * MARKS_PER_QUESTION;
+        const percentageNum = Math.round((score / maxMarks) * 100);
+        const timestamp = new Date().toLocaleString();
+
+        const payload = {
+          timestamp,
+          name: state.studentName,
+          studentName: state.studentName,
+          studentClass: state.studentClass,
+          className: state.studentClass,
+          score,
+          maxMarks,
+          percentage: `${percentageNum}%`,
+          correct: correctCount,
+          incorrect: incorrectCount,
+          answersSummary: answerSummaryParts.join(" "),
+          answersArray: [...state.answers],
+          syncStatus: "Pending"
+        };
+
+        // Lock single attempt locally immediately
+        state.recordedAttempts.unshift(payload);
+        saveRecordedAttempts(state.recordedAttempts);
+        state.lastSubmittedPayload = payload;
+
+        // Render Results Screen
+        renderResultsScreen(payload);
+
+        // Send POST request to Google Sheets
+        await syncPayloadToGoogleSheet(payload);
+      }
+
+      function renderResultsScreen(result) {
+        document.getElementById("startScreen").classList.add("hidden");
+        document.getElementById("quizScreen").classList.add("hidden");
+        document.getElementById("resultsScreen").classList.remove("hidden");
+
+        document.getElementById("resultStudentHeading").textContent = `Well Done, ${result.name}!`;
+        document.getElementById("resultClassSubheading").textContent = `Class: ${result.studentClass} • Submitted on ${result.timestamp}`;
+        document.getElementById("finalScoreValue").textContent = result.score;
+        document.getElementById("finalPercentageBadge").textContent = `${result.percentage} Score`;
+        document.getElementById("correctCountStat").textContent = result.correct;
+        document.getElementById("incorrectCountStat").textContent = result.incorrect;
+
+        const reviewContainer = document.getElementById("reviewListContainer");
+        reviewContainer.innerHTML = "";
+        const letters = ["A", "B", "C", "D"];
+
+        AI_QUESTIONS.forEach((q, idx) => {
+          const chosenIdx = result.answersArray[idx];
+          const isCorrect = chosenIdx === q.correctIndex;
+
+          const card = document.createElement("div");
+          card.className = `p-4 rounded-xl border ${
+            isCorrect
+              ? "bg-sky-50/90 border-sky-200"
+              : "bg-rose-50/90 border-rose-200"
+          }`;
+
+          card.innerHTML = `
+            <div class="flex items-start justify-between gap-3">
+              <div class="text-sm font-bold text-slate-900">
+                <span class="text-slate-500 mr-1">Q${idx + 1}.</span> ${escapeHtml(q.question)}
+              </div>
+              <span class="px-2.5 py-0.5 rounded-md text-xs font-bold shrink-0 ${
+                isCorrect
+                  ? "bg-sky-100 text-sky-800 border border-sky-300"
+                  : "bg-rose-100 text-rose-800 border border-rose-300"
+              }">
+                ${isCorrect ? "+5 Marks" : "0 Marks"}
+              </span>
+            </div>
+            <div class="mt-2.5 text-xs sm:text-sm space-y-1">
+              <div class="${isCorrect ? "text-sky-800 font-semibold" : "text-rose-700 font-semibold"}">
+                Your Answer: ${chosenIdx !== null && chosenIdx !== undefined ? `${letters[chosenIdx]}. ${escapeHtml(q.options[chosenIdx])}` : "Not answered"}
+              </div>
+              ${
+                !isCorrect
+                  ? `<div class="text-sky-800 font-semibold">Correct Answer: ${letters[q.correctIndex]}. ${escapeHtml(q.options[q.correctIndex])}</div>`
+                  : ""
+              }
+            </div>
+          `;
+          reviewContainer.appendChild(card);
+        });
+      }
+
+      // =========================================================================
+      // 7. DOM INITIALIZATION & EVENT WIRING
+      // =========================================================================
+      document.addEventListener("DOMContentLoaded", () => {
+        // Initialize 3D Perspective Grid & Aurora Backdrop
+        initArchitecturalBackdrop();
+
+        // Hydrate stored attempts from localStorage
+        state.recordedAttempts = loadRecordedAttempts();
+
+        // Start Form Submission ("Fill the Details" -> Start Quiz)
+        const startForm = document.getElementById("startForm");
+        const startBtn = document.getElementById("startQuizBtn");
+
+        startForm.addEventListener("submit", async (e) => {
+          e.preventDefault();
+          hideStartAlert();
+
+          const rawName = document.getElementById("studentNameInput").value.trim();
+          const rawClass = document.getElementById("studentClassInput").value.trim();
+
+          if (!rawName || !rawClass) {
+            showStartAlert(
+              "<strong>Mandatory Details Required:</strong> Please enter both your <em>Student Name</em> and <em>Class</em> before starting the quiz.",
+              "error"
+            );
+            return;
+          }
+
+          // 1. Check localStorage for existing attempt under this student name
+          let existingAttempt = findPreviousAttemptByName(rawName);
+
+          // 2. Optionally check remote Google Sheet endpoint without blocking if unavailable
+          if (!existingAttempt) {
+            startBtn.disabled = true;
+            startBtn.classList.add("opacity-80");
+            const remoteAttempt = await checkRemoteAttemptsOptional(rawName);
+            startBtn.disabled = false;
+            startBtn.classList.remove("opacity-80");
+            if (remoteAttempt) {
+              existingAttempt = remoteAttempt;
+            }
+          }
+
+          if (existingAttempt) {
+            showStartAlert(
+              `
+              <div class="space-y-1.5">
+                <div class="font-bold text-blue-700 text-base">Single Attempt Policy — Already Submitted</div>
+                <p>An attempt for <strong>"${escapeHtml(existingAttempt.name || rawName)}"</strong> has already been recorded.</p>
+                <div class="mt-2 p-3 rounded-lg bg-white border border-sky-200 grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs">
+                  <div><span class="text-slate-500">Class:</span> <strong class="text-slate-900">${escapeHtml(existingAttempt.studentClass || existingAttempt.className || "N/A")}</strong></div>
+                  <div><span class="text-slate-500">Score:</span> <strong class="text-blue-600">${existingAttempt.score} / ${existingAttempt.maxMarks || 50}</strong></div>
+                  <div><span class="text-slate-500">Date:</span> <strong class="text-slate-900">${escapeHtml(existingAttempt.timestamp || "Recorded")}</strong></div>
+                </div>
+              </div>
+              `,
+              "locked"
+            );
+            return;
+          }
+
+          // Initialize fresh quiz attempt
+          state.studentName = rawName;
+          state.studentClass = rawClass;
+          state.currentQuestionIndex = 0;
+          state.answers = new Array(AI_QUESTIONS.length).fill(null);
+
+          const initials = rawName
+            .split(/\s+/)
+            .slice(0, 2)
+            .map((part) => part[0] || "")
+            .join("")
+            .toUpperCase();
+
+          document.getElementById("studentAvatar").textContent = initials || "ST";
+          document.getElementById("activeStudentName").textContent = rawName;
+          document.getElementById("activeStudentClass").textContent = `Class: ${rawClass}`;
+
+          document.getElementById("startScreen").classList.add("hidden");
+          document.getElementById("resultsScreen").classList.add("hidden");
+          document.getElementById("quizScreen").classList.remove("hidden");
+
+          renderCurrentQuestion();
+        });
+
+        // Previous Question Button
+        document.getElementById("prevQuestionBtn").addEventListener("click", () => {
+          if (state.currentQuestionIndex > 0) {
+            state.currentQuestionIndex--;
+            renderCurrentQuestion();
+          }
+        });
+
+        // Next / Submit Button
+        document.getElementById("nextQuestionBtn").addEventListener("click", async () => {
+          const currentAnswer = state.answers[state.currentQuestionIndex];
+          if (currentAnswer === null || currentAnswer === undefined) {
+            showToast("Please select an option before proceeding.", "warning");
+            return;
+          }
+
+          if (state.currentQuestionIndex < AI_QUESTIONS.length - 1) {
+            state.currentQuestionIndex++;
+            renderCurrentQuestion();
+          } else {
+            // Verify all 10 questions are answered
+            const missingIdx = state.answers.findIndex((ans) => ans === null || ans === undefined);
+            if (missingIdx !== -1) {
+              state.currentQuestionIndex = missingIdx;
+              renderCurrentQuestion();
+              showToast(`Question ${missingIdx + 1} is mandatory. Please select an answer.`, "warning");
+              return;
+            }
+            await finalizeAndSubmitQuiz();
+          }
+        });
+
+        // Retry Google Sheet Sync Button on Results Screen
+        document.getElementById("retrySyncBtn").addEventListener("click", async () => {
+          if (state.lastSubmittedPayload) {
+            await syncPayloadToGoogleSheet(state.lastSubmittedPayload);
+          }
+        });
+
+        // Return to Start Screen Button
+        document.getElementById("returnToStartBtn").addEventListener("click", () => {
+          document.getElementById("resultsScreen").classList.add("hidden");
+          document.getElementById("quizScreen").classList.add("hidden");
+          document.getElementById("startScreen").classList.remove("hidden");
+          document.getElementById("studentNameInput").value = "";
+          document.getElementById("studentClassInput").value = "";
+          hideStartAlert();
+        });
+      });
+    })();
+  </script>
+</body>
+</html>
