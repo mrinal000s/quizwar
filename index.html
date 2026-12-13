@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Quiz Whiz</title>
+  <title>Quiz War</title>
   <!-- Load Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
   <!-- Load Google Font: Inter -->
@@ -120,8 +120,8 @@
           </svg>
         </div>
         <div>
-          <h1 class="font-bold text-base sm:text-lg tracking-tight text-slate-900 leading-tight">Quiz Whiz</h1>
-          <p class="text-xs text-slate-600 hidden sm:block">10 Mandatory MCQs • 5 Marks Each • Single Attempt Policy</p>
+          <h1 class="font-bold text-base sm:text-lg tracking-tight text-slate-900 leading-tight">Quiz War</h1>
+          <p class="text-xs text-slate-600 hidden sm:block">20 Mandatory MCQs • 5 Marks Each • Single Attempt Policy</p>
         </div>
       </div>
 
@@ -147,25 +147,25 @@
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-sky-100">
           <div>
             <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-blue-50 text-blue-700 border border-blue-200 mb-2.5">
-              Quiz Whiz • Artificial Intelligence Challenge
+              Quiz War • Grade 9–10 AI Challenge
             </span>
             <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">Fill the Details</h2>
             <p class="text-sm text-slate-600 mt-1">
-              Enter your full name and class to start. Only <strong class="text-blue-600 font-semibold">one attempt</strong> is permitted per student name.
+              Enter your name, class, and roll number to begin. The same <strong class="text-blue-600 font-semibold">Name and Class</strong> combination cannot be used more than once.
             </p>
           </div>
           <div class="flex sm:flex-col items-center sm:items-end justify-between bg-sky-50/90 px-4 py-3 rounded-xl border border-sky-200 shrink-0">
             <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Total Marks</span>
-            <span class="text-2xl font-extrabold bg-gradient-to-r from-blue-600 to-sky-500 bg-clip-text text-transparent">50 <span class="text-xs font-semibold text-slate-500">pts</span></span>
+            <span class="text-2xl font-extrabold bg-gradient-to-r from-blue-600 to-sky-500 bg-clip-text text-transparent">100 <span class="text-xs font-semibold text-slate-500">pts</span></span>
           </div>
         </div>
 
         <!-- Quiz Info Strip -->
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 my-6">
           <div class="flex items-center gap-3 p-3.5 rounded-xl bg-sky-50/80 border border-sky-200/80">
-            <div class="w-9 h-9 rounded-lg bg-sky-500/15 text-sky-700 border border-sky-300 flex items-center justify-center font-bold text-sm shrink-0">10</div>
+            <div class="w-9 h-9 rounded-lg bg-sky-500/15 text-sky-700 border border-sky-300 flex items-center justify-center font-bold text-sm shrink-0">20</div>
             <div>
-              <div class="text-xs font-bold text-slate-900">10 AI Questions</div>
+              <div class="text-xs font-bold text-slate-900">20 AI Questions</div>
               <div class="text-[11px] text-slate-600">Every question mandatory</div>
             </div>
           </div>
@@ -180,14 +180,14 @@
             <div class="w-9 h-9 rounded-lg bg-sky-500/15 text-sky-700 border border-sky-300 flex items-center justify-center font-bold text-sm shrink-0">1x</div>
             <div>
               <div class="text-xs font-bold text-slate-900">Single Attempt</div>
-              <div class="text-[11px] text-slate-600">Locked after submission</div>
+              <div class="text-[11px] text-slate-600">Locked by Name &amp; Class</div>
             </div>
           </div>
         </div>
 
         <!-- Student Details Form -->
         <form id="startForm" class="space-y-5" novalidate>
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
             <div>
               <label for="studentNameInput" class="block text-sm font-semibold text-slate-800 mb-1.5">
                 Student Name <span class="text-blue-600">*</span>
@@ -204,13 +204,26 @@
 
             <div>
               <label for="studentClassInput" class="block text-sm font-semibold text-slate-800 mb-1.5">
-                Class <span class="text-blue-600">*</span>
+                Class / Section <span class="text-blue-600">*</span>
               </label>
               <input
                 type="text"
                 id="studentClassInput"
                 required
-                placeholder="e.g., Class 10-A / B.Tech CSE"
+                placeholder="e.g., Grade 9-A"
+                class="w-full px-4 py-3 rounded-xl border border-sky-200 bg-white text-slate-900 placeholder-slate-400 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-blue-500/35 focus:border-blue-600 transition shadow-sm"
+              />
+            </div>
+
+            <div>
+              <label for="studentRollInput" class="block text-sm font-semibold text-slate-800 mb-1.5">
+                Roll Number <span class="text-blue-600">*</span>
+              </label>
+              <input
+                type="text"
+                id="studentRollInput"
+                required
+                placeholder="e.g., 14"
                 class="w-full px-4 py-3 rounded-xl border border-sky-200 bg-white text-slate-900 placeholder-slate-400 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-blue-500/35 focus:border-blue-600 transition shadow-sm"
               />
             </div>
@@ -244,7 +257,7 @@
             </div>
             <div>
               <div id="activeStudentName" class="text-sm font-bold text-slate-900 leading-tight">Student Name</div>
-              <div id="activeStudentClass" class="text-xs font-medium text-slate-600">Class</div>
+              <div id="activeStudentMeta" class="text-xs font-medium text-slate-600">Class • Roll No.</div>
             </div>
           </div>
 
@@ -253,14 +266,14 @@
               5 Marks
             </span>
             <span id="questionCounterBadge" class="px-3 py-1 rounded-lg bg-sky-50 text-sky-900 border border-sky-200 text-xs font-bold">
-              Question 1 of 10
+              Question 1 of 20
             </span>
           </div>
         </div>
 
         <!-- Progress Bar -->
         <div class="w-full bg-sky-100 h-2.5 rounded-full overflow-hidden border border-sky-200/80">
-          <div id="quizProgressBar" class="bg-gradient-to-r from-blue-600 to-sky-400 h-full rounded-full transition-all duration-300 shadow-[0_0_10px_rgba(37,99,235,0.4)]" style="width: 10%"></div>
+          <div id="quizProgressBar" class="bg-gradient-to-r from-blue-600 to-sky-400 h-full rounded-full transition-all duration-300 shadow-[0_0_10px_rgba(37,99,235,0.4)]" style="width: 5%"></div>
         </div>
       </div>
 
@@ -316,14 +329,14 @@
           <span>Quiz Submitted & Single Attempt Locked</span>
         </div>
 
-        <h2 id="resultStudentHeading" class="text-2xl sm:text-3xl font-extrabold text-slate-900">Assessment Summary</h2>
-        <p id="resultClassSubheading" class="text-sm text-slate-600 mt-1">Class: —</p>
+        <h2 id="resultStudentHeading" class="text-2xl sm:text-3xl font-extrabold text-slate-900">Quiz War Summary</h2>
+        <p id="resultClassSubheading" class="text-sm text-slate-600 mt-1">Class: — • Roll No: —</p>
 
         <!-- Total Score Badge -->
         <div class="my-6 inline-flex flex-col items-center justify-center px-9 py-5 rounded-2xl bg-gradient-to-br from-blue-600 via-sky-600 to-cyan-500 text-white shadow-xl shadow-blue-600/25 border border-white/30">
           <span class="text-xs uppercase tracking-widest font-semibold text-sky-100">Total Score</span>
           <div class="text-4xl sm:text-5xl font-extrabold mt-1 tracking-tight">
-            <span id="finalScoreValue">0</span><span class="text-2xl text-sky-100 font-semibold"> / 50</span>
+            <span id="finalScoreValue">0</span><span class="text-2xl text-sky-100 font-semibold"> / 100</span>
           </div>
           <span id="finalPercentageBadge" class="mt-2 px-3 py-0.5 rounded-full text-xs font-bold bg-white/20 text-white border border-white/25">
             0% Score
@@ -341,7 +354,7 @@
             <div class="text-xs font-semibold text-rose-700">Incorrect (0)</div>
           </div>
           <div class="p-3 rounded-xl bg-blue-50 border border-blue-200">
-            <div class="text-xl font-extrabold text-blue-600">10 / 10</div>
+            <div class="text-xl font-extrabold text-blue-600">20 / 20</div>
             <div class="text-xs font-semibold text-blue-800">Answered</div>
           </div>
         </div>
@@ -395,128 +408,248 @@
       // 1. CONFIGURATION & CONSTANTS
       // =========================================================================
       const WEB_APP_URL = "https://script.google.com/macros/s/AKfycbyYt4933oneWFOMADy2Pd8M8NkDFNgOSjaBeo6Emt3J6BjRNHfDfjqiTNMUGN6VGNi0hA/exec";
-      const STORAGE_KEY = "ai_quiz_student_attempts_v1";
+      const STORAGE_KEY = "quiz_war_student_attempts_v2";
       const MARKS_PER_QUESTION = 5;
 
-      // 10 Mandatory AI MCQ Questions (5 Marks Each = 50 Marks Total)
+      // Exact 20 AI MCQ Questions for Grade 9–10 (5 Marks Each = 100 Marks Total)
       const AI_QUESTIONS = [
         {
           id: 1,
-          topic: "AI Foundations",
-          question: "What does the acronym 'AI' stand for in computer science?",
+          topic: "Machine Learning",
+          question: "Which technology allows computers to learn from data?",
           options: [
-            "Automated Interface",
-            "Artificial Intelligence",
-            "Algorithmic Integration",
-            "Analytical Informatics"
+            "HTML",
+            "Machine Learning",
+            "MS Paint",
+            "Word Processing"
           ],
           correctIndex: 1
         },
         {
           id: 2,
-          topic: "Machine Learning",
-          question: "Which type of Machine Learning trains a model using labeled input-output pairs?",
+          topic: "Prompt Engineering",
+          question: "A student wants ChatGPT to create a lesson plan for Grade 9 on Artificial Intelligence. Which prompt is likely to produce the best result?",
           options: [
-            "Unsupervised Learning",
-            "Reinforcement Learning",
-            "Supervised Learning",
-            "Self-Organizing Clustering"
+            "Tell me about AI.",
+            "Create something interesting.",
+            "Act as a teacher and create a detailed 40-minute lesson plan on Artificial Intelligence for Grade 9, including objectives, activities and assessment.",
+            "AI lesson."
           ],
           correctIndex: 2
         },
         {
           id: 3,
-          topic: "Neural Networks",
-          question: "Artificial Neural Networks are structurally inspired by which biological system?",
+          topic: "AI Foundations",
+          question: "What is Artificial Intelligence (AI)?",
           options: [
-            "The human circulatory system",
-            "The human brain and biological neurons",
-            "Plant photosynthesis cells",
-            "DNA double-helix strands"
+            "The ability of machines to simulate human intelligence",
+            "The ability to increase internet speed",
+            "A type of computer hardware",
+            "A programming language"
           ],
-          correctIndex: 1
+          correctIndex: 0
         },
         {
           id: 4,
-          topic: "Large Language Models",
-          question: "In Generative AI, what does 'LLM' stand for?",
+          topic: "Neural Networks",
+          question: "Which part of an Artificial Neural Network receives the initial data?",
           options: [
-            "Linear Logic Module",
-            "Layered Learning Machine",
-            "Large Language Model",
-            "Low-Latency Memory"
+            "Output Layer",
+            "Hidden Layer",
+            "Input Layer",
+            "Activation Layer"
           ],
           correctIndex: 2
         },
         {
           id: 5,
-          topic: "Natural Language Processing",
-          question: "Which branch of AI enables computers to understand, interpret, and generate human language?",
+          topic: "Responsible AI",
+          question: "An AI recruitment system consistently selects candidates from one particular group because its training data contains unfair patterns. Which Responsible AI principle is being violated?",
           options: [
-            "Computer Vision (CV)",
-            "Natural Language Processing (NLP)",
-            "Robotic Process Automation (RPA)",
-            "Edge Telemetry"
+            "Transparency",
+            "Fairness",
+            "Privacy",
+            "Explainability"
           ],
           correctIndex: 1
         },
         {
           id: 6,
-          topic: "Computer Vision",
-          question: "Which deep learning architecture is most widely used for image recognition and Computer Vision tasks?",
+          topic: "AI Applications",
+          question: "Which of the following is an example of AI used in daily life?",
           options: [
-            "Convolutional Neural Network (CNN)",
-            "Linear Regression Tree",
-            "K-Means Hash Table",
-            "Relational SQL Engine"
+            "A wooden chair",
+            "Netflix recommendations",
+            "A simple notebook",
+            "A manual calculator"
+          ],
+          correctIndex: 1
+        },
+        {
+          id: 7,
+          topic: "Natural Language Processing",
+          question: "What is the full form of NLP?",
+          options: [
+            "Natural Language Processing",
+            "Neural Learning Program",
+            "Network Language Protocol",
+            "Natural Learning Process"
           ],
           correctIndex: 0
         },
         {
-          id: 7,
-          topic: "Reinforcement Learning",
-          question: "How does an agent learn optimal actions in Reinforcement Learning?",
+          id: 8,
+          topic: "Machine Learning",
+          question: "A student uploads 100 pictures of cats and dogs into Google Teachable Machine. The system learns to identify whether a new picture contains a cat or a dog. Which AI concept does this demonstrate?",
           options: [
-            "By memorizing static spreadsheets",
-            "Through trial and error using rewards and penalties from an environment",
-            "By sorting alphabetical text files",
-            "By compressing image pixels"
+            "Rule-Based AI",
+            "Machine Learning",
+            "Manual Programming",
+            "Natural Language Processing"
           ],
           correctIndex: 1
         },
         {
-          id: 8,
-          topic: "Turing Test",
-          question: "Who proposed the famous 'Turing Test' in 1950 to evaluate a machine's ability to exhibit human-like intelligence?",
+          id: 9,
+          topic: "Responsible AI",
+          question: "Which of the following is a responsible AI practice?",
           options: [
-            "John McCarthy",
-            "Geoffrey Hinton",
-            "Alan Turing",
-            "Marvin Minsky"
+            "Sharing personal information with unknown websites",
+            "Using AI to spread misinformation",
+            "Protecting personal data",
+            "Copying AI-generated information without checking"
           ],
           correctIndex: 2
         },
         {
-          id: 9,
-          topic: "Model Evaluation",
-          question: "What happens when a machine learning model memorizes training data too closely and performs poorly on new, unseen data?",
+          id: 10,
+          topic: "Deep Learning",
+          question: "What is the main difference between Machine Learning and Deep Learning?",
           options: [
-            "Underfitting",
-            "Overfitting",
-            "Tokenization",
-            "Normalization"
+            "Deep Learning uses neural networks",
+            "Machine Learning cannot use data",
+            "Deep Learning does not require computers",
+            "Machine Learning is always faster"
+          ],
+          correctIndex: 0
+        },
+        {
+          id: 11,
+          topic: "Generative AI",
+          question: "Which of the following is an example of AI-generated content?",
+          options: [
+            "A handwritten letter",
+            "An AI-generated image",
+            "A printed textbook",
+            "A manually drawn diagram"
           ],
           correctIndex: 1
         },
         {
-          id: 10,
-          topic: "AI Ethics",
-          question: "What is 'Algorithmic Bias' in Artificial Intelligence systems?",
+          id: 12,
+          topic: "Computer Vision",
+          question: "An AI-powered self-driving car identifies pedestrians, traffic signals and other vehicles using camera images. Which technology is primarily responsible for this task?",
           options: [
-            "When a processor overheats during training",
-            "Systematic and unfair discrimination caused by skewed training data or flawed assumptions",
-            "Increasing GPU clock speed for faster inference",
-            "Encrypting model weights for security"
+            "Natural Language Processing",
+            "Computer Vision",
+            "Data Entry",
+            "Text-to-Speech"
+          ],
+          correctIndex: 1
+        },
+        {
+          id: 13,
+          topic: "Prompt Engineering",
+          question: "What is the main purpose of Prompt Engineering?",
+          options: [
+            "To repair computers",
+            "To write clear instructions for AI tools",
+            "To increase computer memory",
+            "To develop computer hardware"
+          ],
+          correctIndex: 1
+        },
+        {
+          id: 14,
+          topic: "AI Impact",
+          question: "Which of the following is a disadvantage of AI?",
+          options: [
+            "Increased productivity",
+            "Improved accessibility",
+            "Job displacement",
+            "Faster data processing"
+          ],
+          correctIndex: 2
+        },
+        {
+          id: 15,
+          topic: "Neural Networks",
+          question: "What is the full form of ANN?",
+          options: [
+            "Automatic Network Number",
+            "Artificial Neural Network",
+            "Advanced Numerical Network",
+            "Artificial New Node"
+          ],
+          correctIndex: 1
+        },
+        {
+          id: 16,
+          topic: "Computer Vision",
+          question: "Which AI technology helps computers understand images and videos?",
+          options: [
+            "Natural Language Processing",
+            "Computer Vision",
+            "Cloud Computing",
+            "Data Entry"
+          ],
+          correctIndex: 1
+        },
+        {
+          id: 17,
+          topic: "AI Ethics & Safety",
+          question: "What is a Deepfake?",
+          options: [
+            "A computer virus",
+            "Fake videos, images or audio created using AI",
+            "A type of computer hardware",
+            "A data storage device"
+          ],
+          correctIndex: 1
+        },
+        {
+          id: 18,
+          topic: "AI Data Pipeline",
+          question: "What is the first step in the AI data pipeline shown in the presentation?",
+          options: [
+            "Train the Model",
+            "Prediction",
+            "Collect Data",
+            "Preprocess Data"
+          ],
+          correctIndex: 2
+        },
+        {
+          id: 19,
+          topic: "Generative AI",
+          question: "Which of the following is an example of Generative AI?",
+          options: [
+            "ChatGPT",
+            "Keyboard",
+            "Printer",
+            "Calculator"
+          ],
+          correctIndex: 0
+        },
+        {
+          id: 20,
+          topic: "Evolution of AI",
+          question: "Which option correctly represents the evolution of AI from the earliest stage to the latest stage, as shown in the presentation?",
+          options: [
+            "3 → 2 → 1 → 5 → 4",
+            "1 → 2 → 3 → 4 → 5",
+            "2 → 1 → 4 → 3 → 5",
+            "5 → 4 → 3 → 2 → 1"
           ],
           correctIndex: 1
         }
@@ -528,6 +661,7 @@
       const state = {
         studentName: "",
         studentClass: "",
+        rollNumber: "",
         currentQuestionIndex: 0,
         answers: new Array(AI_QUESTIONS.length).fill(null),
         recordedAttempts: [],
@@ -538,8 +672,8 @@
       // =========================================================================
       // 3. LOCAL STORAGE & HELPER UTILITIES
       // =========================================================================
-      function normalizeName(name) {
-        return String(name || "").trim().toLowerCase().replace(/\s+/g, " ");
+      function normalizeText(value) {
+        return String(value || "").trim().toLowerCase().replace(/\s+/g, " ");
       }
 
       function escapeHtml(str) {
@@ -571,11 +705,14 @@
         }
       }
 
-      function findPreviousAttemptByName(name) {
-        const target = normalizeName(name);
-        if (!target) return null;
+      function findPreviousAttemptByNameAndClass(name, studentClass) {
+        const targetName = normalizeText(name);
+        const targetClass = normalizeText(studentClass);
+        if (!targetName || !targetClass) return null;
         return state.recordedAttempts.find(
-          (item) => normalizeName(item.name || item.studentName) === target
+          (item) =>
+            normalizeText(item.name || item.studentName) === targetName &&
+            normalizeText(item.studentClass || item.className) === targetClass
         ) || null;
       }
 
@@ -812,7 +949,9 @@
           state.lastSyncStatus = `Synced (${new Date().toLocaleTimeString()})`;
 
           const idx = state.recordedAttempts.findIndex(
-            (a) => normalizeName(a.name) === normalizeName(payload.name)
+            (a) =>
+              normalizeText(a.name) === normalizeText(payload.name) &&
+              normalizeText(a.studentClass) === normalizeText(payload.studentClass)
           );
           if (idx !== -1) {
             state.recordedAttempts[idx].syncStatus = "Synced";
@@ -829,7 +968,9 @@
           state.lastSyncStatus = "Sync Failed (Check Network)";
 
           const idx = state.recordedAttempts.findIndex(
-            (a) => normalizeName(a.name) === normalizeName(payload.name)
+            (a) =>
+              normalizeText(a.name) === normalizeText(payload.name) &&
+              normalizeText(a.studentClass) === normalizeText(payload.studentClass)
           );
           if (idx !== -1) {
             state.recordedAttempts[idx].syncStatus = "Failed";
@@ -845,14 +986,17 @@
       }
 
       // Optional non-blocking check against Google Apps Script doGet (if implemented)
-      async function checkRemoteAttemptsOptional(studentName) {
+      async function checkRemoteAttemptsOptional(studentName, studentClass) {
         try {
           const controller = new AbortController();
           const timeoutId = setTimeout(() => controller.abort(), 2200);
-          const response = await fetch(`${WEB_APP_URL}?action=check&name=${encodeURIComponent(studentName)}`, {
-            method: "GET",
-            signal: controller.signal
-          });
+          const response = await fetch(
+            `${WEB_APP_URL}?action=check&name=${encodeURIComponent(studentName)}&studentClass=${encodeURIComponent(studentClass)}`,
+            {
+              method: "GET",
+              signal: controller.signal
+            }
+          );
           clearTimeout(timeoutId);
           if (!response.ok) return null;
           const data = await response.json();
@@ -967,6 +1111,7 @@
           studentName: state.studentName,
           studentClass: state.studentClass,
           className: state.studentClass,
+          rollNumber: state.rollNumber,
           score,
           maxMarks,
           percentage: `${percentageNum}%`,
@@ -995,7 +1140,7 @@
         document.getElementById("resultsScreen").classList.remove("hidden");
 
         document.getElementById("resultStudentHeading").textContent = `Well Done, ${result.name}!`;
-        document.getElementById("resultClassSubheading").textContent = `Class: ${result.studentClass} • Submitted on ${result.timestamp}`;
+        document.getElementById("resultClassSubheading").textContent = `Class: ${result.studentClass} • Roll No: ${result.rollNumber || "—"} • Submitted on ${result.timestamp}`;
         document.getElementById("finalScoreValue").textContent = result.score;
         document.getElementById("finalPercentageBadge").textContent = `${result.percentage} Score`;
         document.getElementById("correctCountStat").textContent = result.correct;
@@ -1064,23 +1209,24 @@
 
           const rawName = document.getElementById("studentNameInput").value.trim();
           const rawClass = document.getElementById("studentClassInput").value.trim();
+          const rawRoll = document.getElementById("studentRollInput").value.trim();
 
-          if (!rawName || !rawClass) {
+          if (!rawName || !rawClass || !rawRoll) {
             showStartAlert(
-              "<strong>Mandatory Details Required:</strong> Please enter both your <em>Student Name</em> and <em>Class</em> before starting the quiz.",
+              "<strong>Mandatory Details Required:</strong> Please enter your <em>Student Name</em>, <em>Class / Section</em>, and <em>Roll Number</em> before starting Quiz War.",
               "error"
             );
             return;
           }
 
-          // 1. Check localStorage for existing attempt under this student name
-          let existingAttempt = findPreviousAttemptByName(rawName);
+          // 1. Check localStorage for existing attempt under this Name + Class combination
+          let existingAttempt = findPreviousAttemptByNameAndClass(rawName, rawClass);
 
           // 2. Optionally check remote Google Sheet endpoint without blocking if unavailable
           if (!existingAttempt) {
             startBtn.disabled = true;
             startBtn.classList.add("opacity-80");
-            const remoteAttempt = await checkRemoteAttemptsOptional(rawName);
+            const remoteAttempt = await checkRemoteAttemptsOptional(rawName, rawClass);
             startBtn.disabled = false;
             startBtn.classList.remove("opacity-80");
             if (remoteAttempt) {
@@ -1093,10 +1239,11 @@
               `
               <div class="space-y-1.5">
                 <div class="font-bold text-blue-700 text-base">Single Attempt Policy — Already Submitted</div>
-                <p>An attempt for <strong>"${escapeHtml(existingAttempt.name || rawName)}"</strong> has already been recorded.</p>
-                <div class="mt-2 p-3 rounded-lg bg-white border border-sky-200 grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs">
+                <p>An attempt for <strong>"${escapeHtml(existingAttempt.name || rawName)}"</strong> in class <strong>"${escapeHtml(existingAttempt.studentClass || rawClass)}"</strong> has already been recorded.</p>
+                <div class="mt-2 p-3 rounded-lg bg-white border border-sky-200 grid grid-cols-1 sm:grid-cols-4 gap-2 text-xs">
                   <div><span class="text-slate-500">Class:</span> <strong class="text-slate-900">${escapeHtml(existingAttempt.studentClass || existingAttempt.className || "N/A")}</strong></div>
-                  <div><span class="text-slate-500">Score:</span> <strong class="text-blue-600">${existingAttempt.score} / ${existingAttempt.maxMarks || 50}</strong></div>
+                  <div><span class="text-slate-500">Roll No:</span> <strong class="text-slate-900">${escapeHtml(existingAttempt.rollNumber || "N/A")}</strong></div>
+                  <div><span class="text-slate-500">Score:</span> <strong class="text-blue-600">${existingAttempt.score} / ${existingAttempt.maxMarks || 100}</strong></div>
                   <div><span class="text-slate-500">Date:</span> <strong class="text-slate-900">${escapeHtml(existingAttempt.timestamp || "Recorded")}</strong></div>
                 </div>
               </div>
@@ -1109,6 +1256,7 @@
           // Initialize fresh quiz attempt
           state.studentName = rawName;
           state.studentClass = rawClass;
+          state.rollNumber = rawRoll;
           state.currentQuestionIndex = 0;
           state.answers = new Array(AI_QUESTIONS.length).fill(null);
 
@@ -1121,7 +1269,7 @@
 
           document.getElementById("studentAvatar").textContent = initials || "ST";
           document.getElementById("activeStudentName").textContent = rawName;
-          document.getElementById("activeStudentClass").textContent = `Class: ${rawClass}`;
+          document.getElementById("activeStudentMeta").textContent = `Class: ${rawClass} • Roll No: ${rawRoll}`;
 
           document.getElementById("startScreen").classList.add("hidden");
           document.getElementById("resultsScreen").classList.add("hidden");
@@ -1176,6 +1324,7 @@
           document.getElementById("startScreen").classList.remove("hidden");
           document.getElementById("studentNameInput").value = "";
           document.getElementById("studentClassInput").value = "";
+          document.getElementById("studentRollInput").value = "";
           hideStartAlert();
         });
       });
