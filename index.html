@@ -131,7 +131,7 @@
   <div class="aurora-layer fixed inset-0 pointer-events-none z-0 bg-[radial-gradient(ellipse_65%_50%_at_18%_15%,rgba(56,189,248,0.22),transparent_60%),radial-gradient(ellipse_55%_45%_at_82%_80%,rgba(37,99,235,0.12),transparent_60%),radial-gradient(circle_at_50%_45%,rgba(14,165,233,0.1),transparent_55%)]"></div>
 
   <!-- Top Navigation Header (Student-Only View) -->
-  <header class="sticky top-0 z-30 bg-white/80 backdrop-blur-xl border-b border-sky-200/80">
+  <header class="sticky top-0 z-40 bg-white/90 backdrop-blur-xl border-b border-sky-200/80 shadow-sm">
     <div class="max-w-5xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
       <div class="flex items-center gap-3">
         <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-blue-600 via-sky-500 to-cyan-500 text-white flex items-center justify-center shadow-md shadow-blue-600/25 border border-white/40 shrink-0">
@@ -146,6 +146,14 @@
       </div>
 
       <div class="flex items-center gap-2 sm:gap-3">
+        <!-- Sticky Top Header Live 20-Minute Countdown Timer (Shown during active quiz) -->
+        <div id="headerTimerBadge" class="hidden items-center gap-2 px-3.5 py-1.5 rounded-xl bg-gradient-to-r from-blue-600 to-sky-600 text-white text-xs sm:text-sm font-extrabold border border-blue-400/60 shadow-md tabular-nums" title="Total Quiz Time Remaining">
+          <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6l4 2m6-2a10 10 0 11-20 0 10 10 0 0120 0z" />
+          </svg>
+          <span>Time Left: <span id="headerTimerText">20:00</span></span>
+        </div>
+
         <!-- Sheet Sync Status Pill -->
         <div id="headerSyncPill" class="flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-sky-50 text-sky-800 border border-sky-200">
           <span id="headerSyncDot" class="w-2 h-2 rounded-full bg-blue-600 shadow-[0_0_8px_rgba(37,99,235,0.65)]"></span>
@@ -280,6 +288,20 @@
 
     <!-- ==================== SCREEN 2: QUIZ QUESTIONS ==================== -->
     <section id="quizScreen" class="hidden animate-fade-up space-y-5">
+      <!-- Dedicated Sticky Top Timer Banner (Remains pinned at top even in fullscreen) -->
+      <div class="sticky top-16 z-30 glass-card rounded-2xl px-4 py-3 border-2 border-blue-300/90 shadow-lg flex items-center justify-between gap-3">
+        <div class="flex items-center gap-2 text-xs sm:text-sm font-bold text-slate-800">
+          <span class="w-2.5 h-2.5 rounded-full bg-blue-600 animate-ping"></span>
+          <span>Quiz War Live Session • 20 Minutes Total</span>
+        </div>
+        <div id="quizTimerBadge" class="px-4 py-1.5 rounded-xl bg-gradient-to-r from-blue-600 to-sky-600 text-white text-sm sm:text-base font-extrabold border border-blue-400/50 shadow-md flex items-center gap-2 tabular-nums" title="Total Quiz Time Remaining">
+          <svg class="w-4 h-4 sm:w-5 sm:h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6l4 2m6-2a10 10 0 11-20 0 10 10 0 0120 0z" />
+          </svg>
+          <span>Time Left: <span id="quizTimerText">20:00</span></span>
+        </div>
+      </div>
+
       <!-- Top Student Pill & Progress Bar -->
       <div class="glass-card rounded-2xl p-4 sm:p-5">
         <div class="flex flex-wrap items-center justify-between gap-3 mb-3">
@@ -298,7 +320,7 @@
               <span class="w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse"></span>
               <span id="proctorRetriesText">Proctored • 2 Retries Left</span>
             </span>
-            <span class="px-3 py-1 rounded-lg bg-blue-50 text-blue-700 text-xs font-bold border border-blue-200">
+            <span class="px-3 py-1 rounded-lg bg-blue-50 text-blue-700 text-xs font-bold border border-blue-200 hidden sm:inline-block">
               5 Marks
             </span>
             <span id="questionCounterBadge" class="px-3 py-1 rounded-lg bg-sky-50 text-sky-900 border border-sky-200 text-xs font-bold">
@@ -358,11 +380,11 @@
     <section id="resultsScreen" class="hidden animate-fade-up space-y-6">
       <!-- Score Card -->
       <div id="resultScoreCard" class="glass-card rounded-2xl p-6 sm:p-8 text-center relative overflow-hidden">
-        <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full text-xs font-bold bg-sky-100 text-sky-800 border border-sky-200 mb-3">
+        <div id="resultSubmissionPill" class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full text-xs font-bold bg-sky-100 text-sky-800 border border-sky-200 mb-3">
           <svg class="w-4 h-4 text-blue-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
           </svg>
-          <span>Quiz Submitted & Single Attempt Locked</span>
+          <span id="resultSubmissionPillText">Quiz Submitted & Single Attempt Locked</span>
         </div>
 
         <h2 id="resultStudentHeading" class="text-2xl sm:text-3xl font-extrabold text-slate-900">Quiz War Summary</h2>
@@ -390,10 +412,10 @@
           </div>
           <div class="p-3 rounded-xl bg-rose-50 border border-rose-200">
             <div id="incorrectCountStat" class="text-xl font-extrabold text-rose-600">0</div>
-            <div class="text-xs font-semibold text-rose-700">Incorrect (0)</div>
+            <div class="text-xs font-semibold text-rose-700">Incorrect / Unanswered</div>
           </div>
           <div class="p-3 rounded-xl bg-blue-50 border border-blue-200">
-            <div class="text-xl font-extrabold text-blue-600">20 / 20</div>
+            <div id="answeredCountStat" class="text-xl font-extrabold text-blue-600">20 / 20</div>
             <div class="text-xs font-semibold text-blue-800">Answered</div>
           </div>
         </div>
@@ -536,6 +558,7 @@
       const RETRY_STORAGE_KEY = "quiz_war_retry_tracker_v1";
       const MAX_RETRY_CHANCES = 2;
       const MARKS_PER_QUESTION = 5;
+      const QUIZ_DURATION_SECONDS = 20 * 60; // 20 Minutes total quiz limit
 
       // Exact 20 AI MCQ Questions for Grade 9–10 (5 Marks Each = 100 Marks Total)
       const AI_QUESTIONS = [
@@ -788,8 +811,11 @@
         studentName: "",
         studentClass: "",
         rollNumber: "",
+        activeQuestions: [],
         currentQuestionIndex: 0,
-        answers: new Array(AI_QUESTIONS.length).fill(null),
+        answers: [],
+        remainingSeconds: QUIZ_DURATION_SECONDS,
+        timerIntervalId: null,
         recordedAttempts: [],
         retryTracker: {},
         retriesUsed: 0,
@@ -804,6 +830,127 @@
       // =========================================================================
       // 3. LOCAL STORAGE & HELPER UTILITIES
       // =========================================================================
+      function shuffleQuestionsFisherYates(sourceList) {
+        const cloned = sourceList.map((item) => ({
+          ...item,
+          options: [...item.options]
+        }));
+        for (let i = cloned.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          const temp = cloned[i];
+          cloned[i] = cloned[j];
+          cloned[j] = temp;
+        }
+        return cloned;
+      }
+
+      function formatSecondsToMMSS(totalSecs) {
+        const safeSecs = Math.max(0, Math.floor(totalSecs));
+        const mins = Math.floor(safeSecs / 60);
+        const secs = safeSecs % 60;
+        return `${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
+      }
+
+      function updateTimerDisplay() {
+        const formatted = formatSecondsToMMSS(state.remainingSeconds);
+        const timerText = document.getElementById("quizTimerText");
+        const timerBadge = document.getElementById("quizTimerBadge");
+        const headerTimerText = document.getElementById("headerTimerText");
+        const headerTimerBadge = document.getElementById("headerTimerBadge");
+
+        if (timerText) timerText.textContent = formatted;
+        if (headerTimerText) headerTimerText.textContent = formatted;
+
+        if (headerTimerBadge) {
+          if (state.isQuizActive) {
+            headerTimerBadge.classList.remove("hidden");
+            headerTimerBadge.classList.add("flex");
+          } else {
+            headerTimerBadge.classList.add("hidden");
+            headerTimerBadge.classList.remove("flex");
+          }
+        }
+
+        if (state.remainingSeconds <= 60) {
+          // Urgent crimson state under 1 minute
+          if (timerBadge) {
+            timerBadge.className =
+              "px-4 py-1.5 rounded-xl bg-rose-600 text-white text-sm sm:text-base font-extrabold border border-rose-400 shadow-md animate-pulse flex items-center gap-2 tabular-nums";
+          }
+          if (headerTimerBadge && state.isQuizActive) {
+            headerTimerBadge.className =
+              "flex items-center gap-2 px-3.5 py-1.5 rounded-xl bg-rose-600 text-white text-xs sm:text-sm font-extrabold border border-rose-400 shadow-md animate-pulse tabular-nums";
+          }
+        } else if (state.remainingSeconds <= 300) {
+          // Warning amber state under 5 minutes
+          if (timerBadge) {
+            timerBadge.className =
+              "px-4 py-1.5 rounded-xl bg-amber-500 text-slate-950 text-sm sm:text-base font-extrabold border border-amber-300 shadow-sm flex items-center gap-2 tabular-nums";
+          }
+          if (headerTimerBadge && state.isQuizActive) {
+            headerTimerBadge.className =
+              "flex items-center gap-2 px-3.5 py-1.5 rounded-xl bg-amber-500 text-slate-950 text-xs sm:text-sm font-extrabold border border-amber-300 shadow-sm tabular-nums";
+          }
+        } else {
+          // Standard Royal Blue / Ocean Azure state
+          if (timerBadge) {
+            timerBadge.className =
+              "px-4 py-1.5 rounded-xl bg-gradient-to-r from-blue-600 to-sky-600 text-white text-sm sm:text-base font-extrabold border border-blue-400/50 shadow-md flex items-center gap-2 tabular-nums";
+          }
+          if (headerTimerBadge && state.isQuizActive) {
+            headerTimerBadge.className =
+              "flex items-center gap-2 px-3.5 py-1.5 rounded-xl bg-gradient-to-r from-blue-600 to-sky-600 text-white text-xs sm:text-sm font-extrabold border border-blue-400/60 shadow-md tabular-nums";
+          }
+        }
+      }
+
+      function stopQuizTimer() {
+        if (state.timerIntervalId !== null) {
+          clearInterval(state.timerIntervalId);
+          state.timerIntervalId = null;
+        }
+        const headerTimerBadge = document.getElementById("headerTimerBadge");
+        if (headerTimerBadge) {
+          headerTimerBadge.classList.add("hidden");
+          headerTimerBadge.classList.remove("flex");
+        }
+      }
+
+      function stopQuizTimer() {
+        if (state.timerIntervalId !== null) {
+          clearInterval(state.timerIntervalId);
+          state.timerIntervalId = null;
+        }
+      }
+
+      function startQuizTimer() {
+        stopQuizTimer();
+        state.remainingSeconds = QUIZ_DURATION_SECONDS;
+        updateTimerDisplay();
+
+        state.timerIntervalId = setInterval(() => {
+          if (!state.isQuizActive) {
+            stopQuizTimer();
+            return;
+          }
+
+          state.remainingSeconds--;
+          updateTimerDisplay();
+
+          if (state.remainingSeconds === 300) {
+            showToast("5 minutes remaining! Please review your answers.", "warning");
+          } else if (state.remainingSeconds === 60) {
+            showToast("Final 1 minute remaining! Quiz will auto-submit at 00:00.", "error");
+          }
+
+          if (state.remainingSeconds <= 0) {
+            stopQuizTimer();
+            showToast("Time's up! Submitting your quiz automatically...", "warning");
+            finalizeAndSubmitQuiz(true);
+          }
+        }, 1000);
+      }
+
       function normalizeText(value) {
         return String(value || "").trim().toLowerCase().replace(/\s+/g, " ");
       }
@@ -1405,10 +1552,10 @@
         // Debounce simultaneous blur + visibilitychange + fullscreenchange triggers
         if (now - state.lastViolationTimestamp < 450) return;
         state.lastViolationTimestamp = now;
-
-        // Immediately terminate active quiz session
+        // Immediately terminate active quiz session and stop countdown timer
         state.isQuizActive = false;
         state.fullscreenActivated = false;
+        stopQuizTimer();
 
         // Force exit fullscreen immediately when cheating is detected
         await exitFullscreenSafely();
@@ -1507,8 +1654,10 @@
         // Request mandatory fullscreen directly inside the user-gesture click chain
         const enteredFs = await enterMandatoryFullscreen();
 
+        // Generate a fresh Fisher-Yates shuffled copy of all 20 questions for this attempt
+        state.activeQuestions = shuffleQuestionsFisherYates(AI_QUESTIONS);
         state.currentQuestionIndex = 0;
-        state.answers = new Array(AI_QUESTIONS.length).fill(null);
+        state.answers = new Array(state.activeQuestions.length).fill(null);
         state.fullscreenActivated = enteredFs;
         state.quizStartedAt = Date.now();
         state.lastViolationTimestamp = state.quizStartedAt;
@@ -1535,17 +1684,19 @@
         document.getElementById("terminationScreen").classList.add("hidden");
         document.getElementById("quizScreen").classList.remove("hidden");
 
+        startQuizTimer();
         renderCurrentQuestion();
       }
 
       function renderCurrentQuestion() {
+        const questionsList = state.activeQuestions.length ? state.activeQuestions : AI_QUESTIONS;
         const qIndex = state.currentQuestionIndex;
-        const qObj = AI_QUESTIONS[qIndex];
+        const qObj = questionsList[qIndex];
         const selectedOption = state.answers[qIndex];
         const hasSelection = selectedOption !== null && selectedOption !== undefined;
 
-        document.getElementById("questionCounterBadge").textContent = `Question ${qIndex + 1} of ${AI_QUESTIONS.length}`;
-        document.getElementById("quizProgressBar").style.width = `${((qIndex + 1) / AI_QUESTIONS.length) * 100}%`;
+        document.getElementById("questionCounterBadge").textContent = `Question ${qIndex + 1} of ${questionsList.length}`;
+        document.getElementById("quizProgressBar").style.width = `${((qIndex + 1) / questionsList.length) * 100}%`;
         document.getElementById("questionTopicBadge").textContent = qObj.topic;
         document.getElementById("questionText").textContent = `${qIndex + 1}. ${qObj.question}`;
 
@@ -1556,7 +1707,7 @@
 
         prevBtn.disabled = qIndex === 0;
         nextBtn.disabled = !hasSelection;
-        nextLabel.textContent = qIndex === AI_QUESTIONS.length - 1 ? "Submit Quiz & View Score" : "Next Question";
+        nextLabel.textContent = qIndex === questionsList.length - 1 ? "Submit Quiz & View Score" : "Next Question";
 
         // Render options
         const optionsContainer = document.getElementById("optionsContainer");
@@ -1595,25 +1746,30 @@
         });
       }
 
-      async function finalizeAndSubmitQuiz() {
-        // Deactivate anti-cheat listener immediately upon legitimate submission and exit fullscreen
+      async function finalizeAndSubmitQuiz(isAutoTimeout = false) {
+        // Deactivate anti-cheat listener, stop countdown timer, and exit fullscreen cleanly
         state.isQuizActive = false;
         state.fullscreenActivated = false;
+        stopQuizTimer();
         await exitFullscreenSafely();
 
+        const questionsList = state.activeQuestions.length ? state.activeQuestions : AI_QUESTIONS;
         let correctCount = 0;
+        let answeredCount = 0;
         const letters = ["A", "B", "C", "D"];
 
-        const answerSummaryParts = AI_QUESTIONS.map((q, idx) => {
+        const answerSummaryParts = questionsList.map((q, idx) => {
           const chosen = state.answers[idx];
-          const isCorrect = chosen === q.correctIndex;
+          const hasAnswer = chosen !== null && chosen !== undefined;
+          if (hasAnswer) answeredCount++;
+          const isCorrect = hasAnswer && chosen === q.correctIndex;
           if (isCorrect) correctCount++;
-          return `Q${idx + 1}:${letters[chosen] || "-"}(${isCorrect ? "✓" : "✗"})`;
+          return `Q${idx + 1}[#${q.id}]:${hasAnswer ? letters[chosen] : "-"}(${isCorrect ? "✓" : "✗"})`;
         });
 
-        const incorrectCount = AI_QUESTIONS.length - correctCount;
+        const incorrectCount = questionsList.length - correctCount;
         const score = correctCount * MARKS_PER_QUESTION;
-        const maxMarks = AI_QUESTIONS.length * MARKS_PER_QUESTION;
+        const maxMarks = questionsList.length * MARKS_PER_QUESTION;
         const percentageNum = Math.round((score / maxMarks) * 100);
         const timestamp = new Date().toLocaleString();
 
@@ -1629,7 +1785,11 @@
           percentage: `${percentageNum}%`,
           correct: correctCount,
           incorrect: incorrectCount,
+          answeredCount,
+          isAutoTimeout,
+          status: isAutoTimeout ? "Auto-Submitted (Time Expired)" : "Completed",
           answersSummary: answerSummaryParts.join(" "),
+          questionsSnapshot: questionsList,
           answersArray: [...state.answers],
           syncStatus: "Pending"
         };
@@ -1651,9 +1811,28 @@
         document.getElementById("quizScreen").classList.add("hidden");
         document.getElementById("resultsScreen").classList.remove("hidden");
 
+        const questionsList =
+          Array.isArray(result.questionsSnapshot) && result.questionsSnapshot.length
+            ? result.questionsSnapshot
+            : state.activeQuestions.length
+            ? state.activeQuestions
+            : AI_QUESTIONS;
+
         const percentageNum = Math.round((result.score / (result.maxMarks || 100)) * 100);
         const scoreBadge = document.getElementById("scoreBadgeContainer");
         const feedbackBanner = document.getElementById("performanceFeedbackBanner");
+        const submissionPill = document.getElementById("resultSubmissionPill");
+        const submissionPillText = document.getElementById("resultSubmissionPillText");
+
+        if (result.isAutoTimeout) {
+          submissionPill.className =
+            "inline-flex items-center gap-2 px-3.5 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-900 border border-amber-300 mb-3";
+          submissionPillText.textContent = "Time's Up (20:00) • Auto-Submitted & Single Attempt Locked";
+        } else {
+          submissionPill.className =
+            "inline-flex items-center gap-2 px-3.5 py-1 rounded-full text-xs font-bold bg-sky-100 text-sky-800 border border-sky-200 mb-3";
+          submissionPillText.textContent = "Quiz Submitted & Single Attempt Locked";
+        }
 
         document.getElementById("resultStudentHeading").textContent =
           percentageNum > 80
@@ -1667,6 +1846,8 @@
         document.getElementById("finalPercentageBadge").textContent = `${percentageNum}% Score`;
         document.getElementById("correctCountStat").textContent = result.correct;
         document.getElementById("incorrectCountStat").textContent = result.incorrect;
+        const answeredTotal = typeof result.answeredCount === "number" ? result.answeredCount : questionsList.length;
+        document.getElementById("answeredCountStat").textContent = `${answeredTotal} / ${questionsList.length}`;
 
         // Score-tiered feedback & victory celebration logic
         if (percentageNum > 80) {
@@ -1750,7 +1931,7 @@
         reviewContainer.innerHTML = "";
         const letters = ["A", "B", "C", "D"];
 
-        AI_QUESTIONS.forEach((q, idx) => {
+        questionsList.forEach((q, idx) => {
           const chosenIdx = result.answersArray[idx];
           const isCorrect = chosenIdx === q.correctIndex;
 
@@ -1944,6 +2125,7 @@
         const resetToStart = async () => {
           state.isQuizActive = false;
           state.fullscreenActivated = false;
+          stopQuizTimer();
           await exitFullscreenSafely();
           document.getElementById("resultsScreen").classList.add("hidden");
           document.getElementById("quizScreen").classList.add("hidden");
@@ -1968,17 +2150,18 @@
 
         // Next / Submit Button
         document.getElementById("nextQuestionBtn").addEventListener("click", async () => {
+          const questionsList = state.activeQuestions.length ? state.activeQuestions : AI_QUESTIONS;
           const currentAnswer = state.answers[state.currentQuestionIndex];
           if (currentAnswer === null || currentAnswer === undefined) {
             showToast("Please select an option before proceeding.", "warning");
             return;
           }
 
-          if (state.currentQuestionIndex < AI_QUESTIONS.length - 1) {
+          if (state.currentQuestionIndex < questionsList.length - 1) {
             state.currentQuestionIndex++;
             renderCurrentQuestion();
           } else {
-            // Verify all 10 questions are answered
+            // Verify all 20 questions are answered on manual submission
             const missingIdx = state.answers.findIndex((ans) => ans === null || ans === undefined);
             if (missingIdx !== -1) {
               state.currentQuestionIndex = missingIdx;
@@ -1986,7 +2169,7 @@
               showToast(`Question ${missingIdx + 1} is mandatory. Please select an answer.`, "warning");
               return;
             }
-            await finalizeAndSubmitQuiz();
+            await finalizeAndSubmitQuiz(false);
           }
         });
 
