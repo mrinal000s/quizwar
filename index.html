@@ -89,12 +89,30 @@
       50% { transform: translate3d(3%, -2%, 0) scale(1.06); }
     }
 
+    @keyframes trophyFloat {
+      0%, 100% { transform: translateY(0) scale(1); }
+      50% { transform: translateY(-5px) scale(1.05); }
+    }
+
+    @keyframes victoryHalo {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(250, 204, 21, 0.45), 0 18px 36px -8px rgba(37, 99, 235, 0.35); }
+      50% { box-shadow: 0 0 0 10px rgba(250, 204, 21, 0), 0 22px 44px -6px rgba(2, 132, 199, 0.45); }
+    }
+
     .aurora-layer {
       animation: auroraDrift 18s ease-in-out infinite;
     }
 
     .animate-fade-up {
       animation: fadeSlideUp 0.28s ease-out forwards;
+    }
+
+    .trophy-float {
+      animation: trophyFloat 2.4s ease-in-out infinite;
+    }
+
+    .victory-glow {
+      animation: victoryHalo 2.2s ease-in-out infinite;
     }
 
     /* Custom Scrollbar */
@@ -108,6 +126,8 @@
 
   <!-- Animated 3D Perspective Grid, Volumetric Aurora & Floating Prisms Backdrop -->
   <canvas id="aiBackdropCanvas" class="fixed inset-0 w-full h-full pointer-events-none z-0"></canvas>
+  <!-- Victory Confetti & Sparkle Canvas (Triggered for scores > 80%) -->
+  <canvas id="victoryConfettiCanvas" class="fixed inset-0 w-full h-full pointer-events-none z-40"></canvas>
   <div class="aurora-layer fixed inset-0 pointer-events-none z-0 bg-[radial-gradient(ellipse_65%_50%_at_18%_15%,rgba(56,189,248,0.22),transparent_60%),radial-gradient(ellipse_55%_45%_at_82%_80%,rgba(37,99,235,0.12),transparent_60%),radial-gradient(circle_at_50%_45%,rgba(14,165,233,0.1),transparent_55%)]"></div>
 
   <!-- Top Navigation Header (Student-Only View) -->
@@ -321,7 +341,7 @@
     <!-- ==================== SCREEN 3: RESULTS & REVIEW ==================== -->
     <section id="resultsScreen" class="hidden animate-fade-up space-y-6">
       <!-- Score Card -->
-      <div class="glass-card rounded-2xl p-6 sm:p-8 text-center relative overflow-hidden">
+      <div id="resultScoreCard" class="glass-card rounded-2xl p-6 sm:p-8 text-center relative overflow-hidden">
         <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full text-xs font-bold bg-sky-100 text-sky-800 border border-sky-200 mb-3">
           <svg class="w-4 h-4 text-blue-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
@@ -333,7 +353,7 @@
         <p id="resultClassSubheading" class="text-sm text-slate-600 mt-1">Class: — • Roll No: —</p>
 
         <!-- Total Score Badge -->
-        <div class="my-6 inline-flex flex-col items-center justify-center px-9 py-5 rounded-2xl bg-gradient-to-br from-blue-600 via-sky-600 to-cyan-500 text-white shadow-xl shadow-blue-600/25 border border-white/30">
+        <div id="scoreBadgeContainer" class="my-6 inline-flex flex-col items-center justify-center px-9 py-5 rounded-2xl bg-gradient-to-br from-blue-600 via-sky-600 to-cyan-500 text-white shadow-xl shadow-blue-600/25 border border-white/30">
           <span class="text-xs uppercase tracking-widest font-semibold text-sky-100">Total Score</span>
           <div class="text-4xl sm:text-5xl font-extrabold mt-1 tracking-tight">
             <span id="finalScoreValue">0</span><span class="text-2xl text-sky-100 font-semibold"> / 100</span>
@@ -342,6 +362,9 @@
             0% Score
           </span>
         </div>
+
+        <!-- Score-Tiered Performance Feedback & Victory Appreciation Banner -->
+        <div id="performanceFeedbackBanner" class="max-w-xl mx-auto mb-6 p-4 sm:p-5 rounded-2xl border text-left transition-all"></div>
 
         <!-- Correct / Incorrect Summary -->
         <div class="grid grid-cols-3 gap-3 max-w-lg mx-auto">
@@ -922,6 +945,130 @@
       }
 
       // =========================================================================
+      // 4B. VICTORY CELEBRATION CONFETTI & SPARKLE ANIMATION (> 80% SCORE)
+      // =========================================================================
+      let victoryAnimationId = null;
+
+      function triggerVictoryAnimation() {
+        const canvas = document.getElementById("victoryConfettiCanvas");
+        if (!canvas) return;
+        const ctx = canvas.getContext("2d");
+        if (!ctx) return;
+
+        if (victoryAnimationId) {
+          cancelAnimationFrame(victoryAnimationId);
+          victoryAnimationId = null;
+        }
+
+        let width = (canvas.width = window.innerWidth);
+        let height = (canvas.height = window.innerHeight);
+
+        const handleResize = () => {
+          width = canvas.width = window.innerWidth;
+          height = canvas.height = window.innerHeight;
+        };
+        window.addEventListener("resize", handleResize, { once: true });
+
+        // Celebratory palette: Royal Blue, Sky Cyan, Warm Gold, Platinum White & Indigo
+        const colors = [
+          "#2563EB",
+          "#0284C7",
+          "#38BDF8",
+          "#FACC15",
+          "#F59E0B",
+          "#FFFFFF",
+          "#6366F1"
+        ];
+
+        const particles = [];
+
+        function spawnBurst(originX, originY, count, spreadAngle, baseSpeed) {
+          for (let i = 0; i < count; i++) {
+            const angle = spreadAngle + (Math.random() - 0.5) * 1.45;
+            const speed = baseSpeed * (0.45 + Math.random() * 0.85);
+            particles.push({
+              x: originX,
+              y: originY,
+              vx: Math.cos(angle) * speed,
+              vy: Math.sin(angle) * speed - 2.5,
+              size: 5 + Math.random() * 6,
+              color: colors[Math.floor(Math.random() * colors.length)],
+              rotation: Math.random() * Math.PI * 2,
+              rotSpeed: (Math.random() - 0.5) * 0.18,
+              shape: i % 3 === 0 ? "sparkle" : i % 3 === 1 ? "ribbon" : "circle",
+              alpha: 1,
+              decay: 0.0045 + Math.random() * 0.004
+            });
+          }
+        }
+
+        // Launch multi-burst celebration across left, center, and right
+        spawnBurst(width * 0.5, height * 0.38, 85, -Math.PI / 2, 11);
+        setTimeout(() => spawnBurst(width * 0.22, height * 0.48, 55, -Math.PI / 2.4, 10), 260);
+        setTimeout(() => spawnBurst(width * 0.78, height * 0.48, 55, -Math.PI / 1.7, 10), 480);
+
+        function drawSparkle(cx, cy, r, rot) {
+          ctx.save();
+          ctx.translate(cx, cy);
+          ctx.rotate(rot);
+          ctx.beginPath();
+          for (let i = 0; i < 4; i++) {
+            const a = (i * Math.PI) / 2;
+            ctx.lineTo(Math.cos(a) * r, Math.sin(a) * r);
+            ctx.lineTo(Math.cos(a + Math.PI / 4) * (r * 0.35), Math.sin(a + Math.PI / 4) * (r * 0.35));
+          }
+          ctx.closePath();
+          ctx.fill();
+          ctx.restore();
+        }
+
+        function animateConfetti() {
+          ctx.clearRect(0, 0, width, height);
+
+          for (let i = particles.length - 1; i >= 0; i--) {
+            const p = particles[i];
+            p.x += p.vx;
+            p.y += p.vy;
+            p.vy += 0.22; // gentle gravity
+            p.vx *= 0.985; // air drag
+            p.rotation += p.rotSpeed;
+            p.alpha -= p.decay;
+
+            if (p.alpha <= 0 || p.y > height + 30) {
+              particles.splice(i, 1);
+              continue;
+            }
+
+            ctx.save();
+            ctx.globalAlpha = Math.max(0, p.alpha);
+            ctx.fillStyle = p.color;
+
+            if (p.shape === "sparkle") {
+              drawSparkle(p.x, p.y, p.size * 1.15, p.rotation);
+            } else if (p.shape === "ribbon") {
+              ctx.translate(p.x, p.y);
+              ctx.rotate(p.rotation);
+              ctx.fillRect(-p.size * 0.65, -p.size * 0.3, p.size * 1.3, p.size * 0.6);
+            } else {
+              ctx.beginPath();
+              ctx.arc(p.x, p.y, p.size * 0.45, 0, Math.PI * 2);
+              ctx.fill();
+            }
+            ctx.restore();
+          }
+
+          if (particles.length > 0) {
+            victoryAnimationId = requestAnimationFrame(animateConfetti);
+          } else {
+            ctx.clearRect(0, 0, width, height);
+            victoryAnimationId = null;
+          }
+        }
+
+        victoryAnimationId = requestAnimationFrame(animateConfetti);
+      }
+
+      // =========================================================================
       // 5. GOOGLE SHEETS SYNC (NO-CORS + TEXT/PLAIN TO AVOID PREFLIGHT BLOCKS)
       // =========================================================================
       async function syncPayloadToGoogleSheet(payload) {
@@ -1139,12 +1286,100 @@
         document.getElementById("quizScreen").classList.add("hidden");
         document.getElementById("resultsScreen").classList.remove("hidden");
 
-        document.getElementById("resultStudentHeading").textContent = `Well Done, ${result.name}!`;
+        const percentageNum = Math.round((result.score / (result.maxMarks || 100)) * 100);
+        const scoreBadge = document.getElementById("scoreBadgeContainer");
+        const feedbackBanner = document.getElementById("performanceFeedbackBanner");
+
+        document.getElementById("resultStudentHeading").textContent =
+          percentageNum > 80
+            ? `Outstanding Victory, ${result.name}!`
+            : percentageNum >= 50
+            ? `Good Effort, ${result.name}!`
+            : `Keep Practicing, ${result.name}!`;
+
         document.getElementById("resultClassSubheading").textContent = `Class: ${result.studentClass} • Roll No: ${result.rollNumber || "—"} • Submitted on ${result.timestamp}`;
         document.getElementById("finalScoreValue").textContent = result.score;
-        document.getElementById("finalPercentageBadge").textContent = `${result.percentage} Score`;
+        document.getElementById("finalPercentageBadge").textContent = `${percentageNum}% Score`;
         document.getElementById("correctCountStat").textContent = result.correct;
         document.getElementById("incorrectCountStat").textContent = result.incorrect;
+
+        // Score-tiered feedback & victory celebration logic
+        if (percentageNum > 80) {
+          scoreBadge.className =
+            "victory-glow my-6 inline-flex flex-col items-center justify-center px-9 py-5 rounded-2xl bg-gradient-to-br from-blue-600 via-sky-500 to-indigo-600 text-white border border-amber-300/70";
+          feedbackBanner.className =
+            "max-w-xl mx-auto mb-6 p-4 sm:p-5 rounded-2xl border border-amber-300/80 bg-gradient-to-r from-amber-50/95 via-sky-50/95 to-blue-50/95 text-left shadow-sm";
+          feedbackBanner.innerHTML = `
+            <div class="flex items-start gap-3.5">
+              <div class="trophy-float w-11 h-11 rounded-xl bg-gradient-to-br from-amber-400 to-yellow-500 text-slate-950 flex items-center justify-center shadow-md shadow-amber-400/30 shrink-0">
+                <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24">
+                  <path d="M5 3a1 1 0 00-1 1v2a5 5 0 004 4.9V13a3 3 0 002 2.83V19H7a1 1 0 100 2h10a1 1 0 100-2h-3v-3.17A3 3 0 0016 13v-2.1A5 5 0 0020 6V4a1 1 0 00-1-1H5zm1 2h2v3.83A3.001 3.001 0 016 6V5zm12 0v1a3.001 3.001 0 01-2 2.83V5h2z"/>
+                </svg>
+              </div>
+              <div>
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="text-sm sm:text-base font-extrabold text-slate-900">AI Champion! Phenomenal Performance!</span>
+                  <span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-100 text-amber-900 border border-amber-300">Top Tier (&gt;80%)</span>
+                </div>
+                <p class="text-xs sm:text-sm text-slate-700 mt-1 leading-relaxed">
+                  Bravo, <strong>${escapeHtml(result.name)}</strong>! Scoring <strong>${result.score}/100 (${percentageNum}%)</strong> shows remarkable command over Artificial Intelligence, Neural Networks, Computer Vision, and Responsible AI. Keep shining!
+                </p>
+              </div>
+            </div>
+          `;
+          triggerVictoryAnimation();
+        } else if (percentageNum >= 50) {
+          scoreBadge.className =
+            "my-6 inline-flex flex-col items-center justify-center px-9 py-5 rounded-2xl bg-gradient-to-br from-blue-600 via-sky-600 to-cyan-500 text-white shadow-xl shadow-blue-600/25 border border-white/30";
+          feedbackBanner.className =
+            "max-w-xl mx-auto mb-6 p-4 sm:p-5 rounded-2xl border border-sky-300 bg-gradient-to-r from-sky-50/95 to-indigo-50/95 text-left shadow-sm";
+          feedbackBanner.innerHTML = `
+            <div class="flex items-start gap-3.5">
+              <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-blue-600 to-sky-500 text-white flex items-center justify-center shadow-sm shrink-0">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6" />
+                </svg>
+              </div>
+              <div>
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="text-sm sm:text-base font-extrabold text-slate-900">Solid Effort! You Can Push a Little More!</span>
+                  <span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-sky-100 text-sky-800 border border-sky-300">50% – 80% Tier</span>
+                </div>
+                <p class="text-xs sm:text-sm text-slate-700 mt-1 leading-relaxed">
+                  You scored <strong>${result.score}/100 (${percentageNum}%)</strong>—you already have a good grasp of core AI ideas, and with just a little more focus on topics like Prompt Engineering, Deep Learning, and the AI Data Pipeline, you can easily break past 80%!
+                </p>
+              </div>
+            </div>
+          `;
+        } else {
+          scoreBadge.className =
+            "my-6 inline-flex flex-col items-center justify-center px-9 py-5 rounded-2xl bg-gradient-to-br from-slate-700 via-blue-800 to-sky-800 text-white shadow-xl shadow-slate-700/20 border border-white/25";
+          const lowTierDetail =
+            percentageNum < 25
+              ? `With <strong>${result.score}/100 (${percentageNum}%)</strong>, your AI basics need focused strengthening. Start by reviewing what Artificial Intelligence is, how Machine Learning learns from data, and everyday AI examples in the answer key below.`
+              : `With <strong>${result.score}/100 (${percentageNum}%)</strong>, you're beginning to recognize key terms, but you need to improvise your conceptual clarity on Neural Networks (ANN), Computer Vision, NLP, and Responsible AI practices.`;
+
+          feedbackBanner.className =
+            "max-w-xl mx-auto mb-6 p-4 sm:p-5 rounded-2xl border border-rose-200 bg-gradient-to-r from-rose-50/95 via-sky-50/90 to-white text-left shadow-sm";
+          feedbackBanner.innerHTML = `
+            <div class="flex items-start gap-3.5">
+              <div class="w-11 h-11 rounded-xl bg-rose-100 text-rose-600 border border-rose-200 flex items-center justify-center shrink-0">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+                </svg>
+              </div>
+              <div>
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="text-sm sm:text-base font-extrabold text-slate-900">Time to Improvise & Strengthen Your AI Basics</span>
+                  <span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-rose-100 text-rose-800 border border-rose-200">Below 50%</span>
+                </div>
+                <p class="text-xs sm:text-sm text-slate-700 mt-1 leading-relaxed">
+                  ${lowTierDetail} Study each explanation below carefully to turn these mistakes into strengths!
+                </p>
+              </div>
+            </div>
+          `;
+        }
 
         const reviewContainer = document.getElementById("reviewListContainer");
         reviewContainer.innerHTML = "";
