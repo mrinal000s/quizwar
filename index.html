@@ -120,33 +120,89 @@
     ::-webkit-scrollbar-track { background: #e0f2fe; }
     ::-webkit-scrollbar-thumb { background: #7dd3fc; border-radius: 9999px; }
     ::-webkit-scrollbar-thumb:hover { background: #2563eb; }
+
+    /* =========================================================================
+       TEACHER MODE THEME: EMERALD-TEAL & CRISP SLATE (data-mode="teacher")
+       ========================================================================= */
+    body[data-mode="teacher"] {
+      background: linear-gradient(135deg, #ecfdf5 0%, #f0fdfa 48%, #f8fafc 100%);
+      color: #0f172a;
+    }
+
+    body[data-mode="teacher"] .glass-card {
+      background: rgba(255, 255, 255, 0.9);
+      border: 1px solid #99f6e4;
+      box-shadow:
+        0 20px 45px -15px rgba(13, 148, 136, 0.16),
+        0 8px 20px -8px rgba(15, 23, 42, 0.06),
+        inset 0 1px 0 0 rgba(255, 255, 255, 0.95);
+    }
+
+    body[data-mode="teacher"] .primary-cta {
+      background: linear-gradient(135deg, #059669 0%, #0d9488 100%);
+      box-shadow:
+        0 10px 24px -5px rgba(5, 150, 105, 0.34),
+        inset 0 1px 0 0 rgba(255, 255, 255, 0.28);
+    }
+
+    body[data-mode="teacher"] .primary-cta:hover:not(:disabled) {
+      background: linear-gradient(135deg, #047857 0%, #0f766e 100%);
+      box-shadow:
+        0 14px 28px -5px rgba(5, 150, 105, 0.44),
+        inset 0 1px 0 0 rgba(255, 255, 255, 0.35);
+    }
+
+    body[data-mode="teacher"] .option-card {
+      border-color: #99f6e4;
+    }
+
+    body[data-mode="teacher"] .option-card:hover {
+      border-color: #2dd4bf;
+      background-color: #f0fdfa;
+      box-shadow: 0 6px 16px -6px rgba(13, 148, 136, 0.18);
+    }
+
+    body[data-mode="teacher"] .option-card.selected {
+      border-color: #059669;
+      background: linear-gradient(135deg, rgba(236, 253, 245, 0.98), rgba(204, 251, 241, 0.95));
+      box-shadow: 0 0 0 2px rgba(5, 150, 105, 0.22), 0 8px 20px -6px rgba(5, 150, 105, 0.18);
+    }
+
+    body[data-mode="teacher"] .aurora-layer {
+      background: radial-gradient(ellipse 65% 50% at 18% 15%, rgba(45, 212, 191, 0.22), transparent 60%),
+                  radial-gradient(ellipse 55% 45% at 82% 80%, rgba(5, 150, 105, 0.14), transparent 60%),
+                  radial-gradient(circle at 50% 45%, rgba(20, 184, 166, 0.1), transparent 55%) !important;
+    }
+
+    body[data-mode="teacher"] ::-webkit-scrollbar-track { background: #ecfdf5; }
+    body[data-mode="teacher"] ::-webkit-scrollbar-thumb { background: #5eead4; }
+    body[data-mode="teacher"] ::-webkit-scrollbar-thumb:hover { background: #059669; }
+
+    .portal-card {
+      transition: transform 0.24s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.24s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.24s ease;
+    }
+    .portal-card:hover {
+      transform: translateY(-4px);
+    }
   </style>
 </head>
-<body class="min-h-screen flex flex-col text-slate-900 relative overflow-x-hidden selection:bg-blue-500/20 selection:text-blue-950">
-
-  <!-- Animated 3D Perspective Grid, Volumetric Aurora & Floating Prisms Backdrop -->
-  <canvas id="aiBackdropCanvas" class="fixed inset-0 w-full h-full pointer-events-none z-0"></canvas>
-  <!-- Victory Confetti & Sparkle Canvas (Triggered for scores > 80%) -->
-  <canvas id="victoryConfettiCanvas" class="fixed inset-0 w-full h-full pointer-events-none z-40"></canvas>
-  <div class="aurora-layer fixed inset-0 pointer-events-none z-0 bg-[radial-gradient(ellipse_65%_50%_at_18%_15%,rgba(56,189,248,0.22),transparent_60%),radial-gradient(ellipse_55%_45%_at_82%_80%,rgba(37,99,235,0.12),transparent_60%),radial-gradient(circle_at_50%_45%,rgba(14,165,233,0.1),transparent_55%)]"></div>
-
-  <!-- Top Navigation Header (Student-Only View) -->
-  <header class="sticky top-0 z-40 bg-white/90 backdrop-blur-xl border-b border-sky-200/80 shadow-sm">
+  <!-- Top Navigation Header -->
+  <header id="mainHeader" class="sticky top-0 z-40 bg-white/90 backdrop-blur-xl border-b border-sky-200/80 shadow-sm transition-colors duration-300">
     <div class="max-w-5xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
       <div class="flex items-center gap-3">
-        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-blue-600 via-sky-500 to-cyan-500 text-white flex items-center justify-center shadow-md shadow-blue-600/25 border border-white/40 shrink-0">
+        <div id="headerLogoBox" class="w-10 h-10 rounded-xl bg-gradient-to-br from-blue-600 via-sky-500 to-cyan-500 text-white flex items-center justify-center shadow-md shadow-blue-600/25 border border-white/40 shrink-0 transition-all duration-300">
           <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M9.75 3.104v5.714a2.25 2.25 0 01-.659 1.591L5 14.5M9.75 3.104c-.251.023-.501.05-.75.082m.75-.082a24.301 24.301 0 014.5 0m0 0v5.714c0 .597.237 1.17.659 1.591L19.8 15.3M14.25 3.104c.251.023.501.05.75.082M19.8 15.3l-1.57.393A9.065 9.065 0 0112 15a9.065 9.065 0 00-6.23-.693L5 14.5m14.8.8l1.402 1.402c1.232 1.232.65 3.318-1.067 3.611A48.309 48.309 0 0112 21c-2.773 0-5.491-.235-8.135-.687-1.718-.293-2.3-2.379-1.067-3.61L5 14.5" />
           </svg>
         </div>
         <div>
           <h1 class="font-bold text-base sm:text-lg tracking-tight text-slate-900 leading-tight">Quiz War</h1>
-          <p class="text-xs text-slate-600 hidden sm:block">20 Mandatory MCQs • 5 Marks Each • Single Attempt Policy</p>
+          <p id="headerSubtitle" class="text-xs text-slate-600 hidden sm:block">Select Your Portal • Single Attempt Policy</p>
         </div>
       </div>
 
       <div class="flex items-center gap-2 sm:gap-3">
-        <!-- Sticky Top Header Live 20-Minute Countdown Timer (Shown during active quiz) -->
+        <!-- Sticky Top Header Live Countdown Timer (Shown during active quiz) -->
         <div id="headerTimerBadge" class="hidden items-center gap-2 px-3.5 py-1.5 rounded-xl bg-gradient-to-r from-blue-600 to-sky-600 text-white text-xs sm:text-sm font-extrabold border border-blue-400/60 shadow-md tabular-nums" title="Total Quiz Time Remaining">
           <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6l4 2m6-2a10 10 0 11-20 0 10 10 0 0120 0z" />
@@ -155,7 +211,7 @@
         </div>
 
         <!-- Sheet Sync Status Pill -->
-        <div id="headerSyncPill" class="flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-sky-50 text-sky-800 border border-sky-200">
+        <div id="headerSyncPill" class="flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-sky-50 text-sky-800 border border-sky-200 transition-colors">
           <span id="headerSyncDot" class="w-2 h-2 rounded-full bg-blue-600 shadow-[0_0_8px_rgba(37,99,235,0.65)]"></span>
           <span id="headerSyncText">System Ready</span>
         </div>
@@ -169,56 +225,169 @@
   <!-- Main Content Container -->
   <main class="relative z-10 flex-1 max-w-4xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-10">
 
+    <!-- ==================== SCREEN 0: DUAL-PORTAL HOME PAGE ==================== -->
+    <section id="homeScreen" class="animate-fade-up space-y-8">
+      <div class="text-center space-y-3 pt-2 sm:pt-4">
+        <span class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full text-xs font-bold bg-white/85 text-blue-700 border border-sky-200 shadow-sm">
+          <span class="w-2 h-2 rounded-full bg-blue-600 animate-pulse"></span>
+          Artificial Intelligence Assessment Arena
+        </span>
+        <h2 class="text-3xl sm:text-5xl font-extrabold tracking-tight text-slate-900">
+          Welcome to <span class="bg-gradient-to-r from-blue-600 via-sky-500 to-teal-500 bg-clip-text text-transparent">Quiz War</span>
+        </h2>
+        <p class="text-sm sm:text-base text-slate-600 max-w-xl mx-auto">
+          Choose your portal below to begin. Both tracks feature random question shuffling, live countdown timers, and fullscreen anti-cheat protection.
+        </p>
+      </div>
+
+      <!-- Two Big Interactive Portal Cards -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <!-- Card 1: For Students (Royal Blue & Ocean Azure) -->
+        <button
+          type="button"
+          id="selectStudentsPortalBtn"
+          class="portal-card group text-left rounded-3xl p-7 sm:p-8 bg-white/90 backdrop-blur-xl border-2 border-sky-200 hover:border-blue-500 shadow-xl shadow-sky-900/5 hover:shadow-2xl hover:shadow-blue-600/15 flex flex-col justify-between gap-6 cursor-pointer"
+        >
+          <div class="space-y-4">
+            <div class="flex items-center justify-between">
+              <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-blue-600 via-sky-500 to-cyan-500 text-white flex items-center justify-center shadow-lg shadow-blue-600/30">
+                <svg class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M4.26 10.147a60.438 60.438 0 00-.491 6.347A48.62 48.62 0 0112 20.904a48.62 48.62 0 018.232-4.41 60.46 60.46 0 00-.491-6.347m-15.482 0a50.636 50.636 0 00-2.658-.813A59.906 59.906 0 0112 3.493a59.903 59.903 0 0110.399 5.84c-.896.248-1.783.52-2.658.814m-15.482 0A50.717 50.717 0 0112 13.489a50.702 50.702 0 017.74-3.342M6.75 15a.75.75 0 100-1.5.75.75 0 000 1.5zm0 0v-3.675A55.378 55.378 0 0112 8.443m-7.007 11.55A5.981 5.981 0 006.75 15.75v-1.5" />
+                </svg>
+              </div>
+              <span class="px-3 py-1 rounded-full text-xs font-bold bg-blue-50 text-blue-700 border border-blue-200">
+                100 Marks • 20 Min
+              </span>
+            </div>
+
+            <div>
+              <h3 class="text-2xl font-extrabold text-slate-900 group-hover:text-blue-700 transition-colors">
+                For Students
+              </h3>
+              <p class="text-sm font-medium text-slate-600 mt-1.5 leading-relaxed">
+                Grade 9–10 AI Assessment • 20 Questions • 100 Marks • 20 Min
+              </p>
+            </div>
+
+            <div class="flex flex-wrap gap-2 pt-1">
+              <span class="px-2.5 py-1 rounded-lg bg-sky-50 text-sky-800 border border-sky-200 text-xs font-semibold">20 MCQs</span>
+              <span class="px-2.5 py-1 rounded-lg bg-sky-50 text-sky-800 border border-sky-200 text-xs font-semibold">5 Marks Each</span>
+              <span class="px-2.5 py-1 rounded-lg bg-sky-50 text-sky-800 border border-sky-200 text-xs font-semibold">Auto Shuffle</span>
+            </div>
+          </div>
+
+          <div class="w-full py-3.5 px-5 rounded-xl bg-gradient-to-r from-blue-600 to-sky-600 group-hover:from-blue-700 group-hover:to-sky-700 text-white font-bold text-sm flex items-center justify-center gap-2 shadow-md shadow-blue-600/25 transition-all">
+            <span>Enter Students Quiz</span>
+            <svg class="w-4 h-4 group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6" />
+            </svg>
+          </div>
+        </button>
+
+        <!-- Card 2: For Teachers (Emerald-Teal & Crisp Slate) -->
+        <button
+          type="button"
+          id="selectTeachersPortalBtn"
+          class="portal-card group text-left rounded-3xl p-7 sm:p-8 bg-white/90 backdrop-blur-xl border-2 border-teal-200 hover:border-emerald-600 shadow-xl shadow-teal-900/5 hover:shadow-2xl hover:shadow-emerald-600/15 flex flex-col justify-between gap-6 cursor-pointer"
+        >
+          <div class="space-y-4">
+            <div class="flex items-center justify-between">
+              <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-emerald-600 via-teal-500 to-cyan-600 text-white flex items-center justify-center shadow-lg shadow-emerald-600/30">
+                <svg class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.042A8.967 8.967 0 006 3.75c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 016 18c2.305 0 4.408.867 6 2.292m0-14.25a8.966 8.966 0 016-2.292c1.052 0 2.062.18 3 .512v14.25A8.987 8.987 0 0018 18a8.967 8.967 0 00-6 2.292m0-14.25v14.25" />
+                </svg>
+              </div>
+              <span class="px-3 py-1 rounded-full text-xs font-bold bg-emerald-50 text-emerald-800 border border-emerald-200">
+                150 Marks • 30 Min
+              </span>
+            </div>
+
+            <div>
+              <h3 class="text-2xl font-extrabold text-slate-900 group-hover:text-emerald-700 transition-colors">
+                For Teachers
+              </h3>
+              <p class="text-sm font-medium text-slate-600 mt-1.5 leading-relaxed">
+                Faculty AI Proficiency • 30 Questions • 150 Marks • 30 Min
+              </p>
+            </div>
+
+            <div class="flex flex-wrap gap-2 pt-1">
+              <span class="px-2.5 py-1 rounded-lg bg-teal-50 text-teal-800 border border-teal-200 text-xs font-semibold">30 MCQs</span>
+              <span class="px-2.5 py-1 rounded-lg bg-teal-50 text-teal-800 border border-teal-200 text-xs font-semibold">5 Marks Each</span>
+              <span class="px-2.5 py-1 rounded-lg bg-teal-50 text-teal-800 border border-teal-200 text-xs font-semibold">4 Difficulty Tiers</span>
+            </div>
+          </div>
+
+          <div class="w-full py-3.5 px-5 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 group-hover:from-emerald-700 group-hover:to-teal-700 text-white font-bold text-sm flex items-center justify-center gap-2 shadow-md shadow-emerald-600/25 transition-all">
+            <span>Enter Teachers Quiz</span>
+            <svg class="w-4 h-4 group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6" />
+            </svg>
+          </div>
+        </button>
+      </div>
+    </section>
+
     <!-- ==================== SCREEN 1: START SCREEN ("Fill the Details") ==================== -->
-    <section id="startScreen" class="animate-fade-up space-y-6">
+    <section id="startScreen" class="hidden animate-fade-up space-y-6">
+      <div>
+        <button
+          type="button"
+          id="backToPortalBtn"
+          class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-white/80 hover:bg-white text-slate-700 hover:text-slate-900 border border-slate-200/90 shadow-sm transition cursor-pointer"
+        >
+          &larr; Back to Portal Selection
+        </button>
+      </div>
+
       <div class="glass-card rounded-2xl p-6 sm:p-8">
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-sky-100">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-slate-200/70">
           <div>
-            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-blue-50 text-blue-700 border border-blue-200 mb-2.5">
+            <span id="startPortalBadge" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-blue-50 text-blue-700 border border-blue-200 mb-2.5">
               Quiz War • Grade 9–10 AI Challenge
             </span>
             <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">Fill the Details</h2>
-            <p class="text-sm text-slate-600 mt-1">
+            <p id="startPortalDesc" class="text-sm text-slate-600 mt-1">
               Enter your name, class, and roll number to begin. The same <strong class="text-blue-600 font-semibold">Name and Class</strong> combination cannot be used more than once.
             </p>
           </div>
-          <div class="flex sm:flex-col items-center sm:items-end justify-between bg-sky-50/90 px-4 py-3 rounded-xl border border-sky-200 shrink-0">
+          <div id="startTotalMarksBox" class="flex sm:flex-col items-center sm:items-end justify-between bg-sky-50/90 px-4 py-3 rounded-xl border border-sky-200 shrink-0">
             <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Total Marks</span>
-            <span class="text-2xl font-extrabold bg-gradient-to-r from-blue-600 to-sky-500 bg-clip-text text-transparent">100 <span class="text-xs font-semibold text-slate-500">pts</span></span>
+            <span id="startTotalMarksValue" class="text-2xl font-extrabold bg-gradient-to-r from-blue-600 to-sky-500 bg-clip-text text-transparent">100 <span class="text-xs font-semibold text-slate-500">pts</span></span>
           </div>
         </div>
 
         <!-- Quiz Info Strip -->
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 my-6">
-          <div class="flex items-center gap-3 p-3.5 rounded-xl bg-sky-50/80 border border-sky-200/80">
-            <div class="w-9 h-9 rounded-lg bg-sky-500/15 text-sky-700 border border-sky-300 flex items-center justify-center font-bold text-sm shrink-0">20</div>
+          <div id="infoCard1" class="flex items-center gap-3 p-3.5 rounded-xl bg-sky-50/80 border border-sky-200/80">
+            <div id="infoBadge1" class="w-9 h-9 rounded-lg bg-sky-500/15 text-sky-700 border border-sky-300 flex items-center justify-center font-bold text-sm shrink-0">20</div>
             <div>
-              <div class="text-xs font-bold text-slate-900">20 AI Questions</div>
+              <div id="infoTitle1" class="text-xs font-bold text-slate-900">20 AI Questions</div>
               <div class="text-[11px] text-slate-600">Every question mandatory</div>
             </div>
           </div>
-          <div class="flex items-center gap-3 p-3.5 rounded-xl bg-blue-50/80 border border-blue-200/80">
-            <div class="w-9 h-9 rounded-lg bg-blue-600/15 text-blue-700 border border-blue-300 flex items-center justify-center font-bold text-sm shrink-0">+5</div>
+          <div id="infoCard2" class="flex items-center gap-3 p-3.5 rounded-xl bg-blue-50/80 border border-blue-200/80">
+            <div id="infoBadge2" class="w-9 h-9 rounded-lg bg-blue-600/15 text-blue-700 border border-blue-300 flex items-center justify-center font-bold text-sm shrink-0">+5</div>
             <div>
               <div class="text-xs font-bold text-slate-900">5 Marks Each</div>
-              <div class="text-[11px] text-slate-600">No negative marking</div>
+              <div id="infoSub2" class="text-[11px] text-slate-600">20 Minutes • No negative marks</div>
             </div>
           </div>
-          <div class="flex items-center gap-3 p-3.5 rounded-xl bg-sky-50/80 border border-sky-200/80">
-            <div class="w-9 h-9 rounded-lg bg-sky-500/15 text-sky-700 border border-sky-300 flex items-center justify-center font-bold text-sm shrink-0">1x</div>
+          <div id="infoCard3" class="flex items-center gap-3 p-3.5 rounded-xl bg-sky-50/80 border border-sky-200/80">
+            <div id="infoBadge3" class="w-9 h-9 rounded-lg bg-sky-500/15 text-sky-700 border border-sky-300 flex items-center justify-center font-bold text-sm shrink-0">1x</div>
             <div>
               <div class="text-xs font-bold text-slate-900">Single Attempt</div>
-              <div class="text-[11px] text-slate-600">Locked by Name &amp; Class</div>
+              <div id="infoSub3" class="text-[11px] text-slate-600">Locked by Name &amp; Class</div>
             </div>
           </div>
         </div>
 
-        <!-- Student Details Form -->
+        <!-- Details Form -->
         <form id="startForm" class="space-y-5" novalidate>
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
             <div>
               <label for="studentNameInput" class="block text-sm font-semibold text-slate-800 mb-1.5">
-                Student Name <span class="text-blue-600">*</span>
+                <span id="nameFieldLabel">Student Name</span> <span id="nameFieldStar" class="text-blue-600">*</span>
               </label>
               <input
                 type="text"
@@ -232,7 +401,7 @@
 
             <div>
               <label for="studentClassInput" class="block text-sm font-semibold text-slate-800 mb-1.5">
-                Class / Section <span class="text-blue-600">*</span>
+                <span id="classFieldLabel">Class / Section</span> <span id="classFieldStar" class="text-blue-600">*</span>
               </label>
               <input
                 type="text"
@@ -245,7 +414,7 @@
 
             <div>
               <label for="studentRollInput" class="block text-sm font-semibold text-slate-800 mb-1.5">
-                Roll Number <span class="text-blue-600">*</span>
+                <span id="rollFieldLabel">Roll Number</span> <span id="rollFieldStar" class="text-blue-600">*</span>
               </label>
               <input
                 type="text"
@@ -289,10 +458,10 @@
     <!-- ==================== SCREEN 2: QUIZ QUESTIONS ==================== -->
     <section id="quizScreen" class="hidden animate-fade-up space-y-5">
       <!-- Dedicated Sticky Top Timer Banner (Remains pinned at top even in fullscreen) -->
-      <div class="sticky top-16 z-30 glass-card rounded-2xl px-4 py-3 border-2 border-blue-300/90 shadow-lg flex items-center justify-between gap-3">
+      <div id="stickyTimerBanner" class="sticky top-16 z-30 glass-card rounded-2xl px-4 py-3 border-2 border-blue-300/90 shadow-lg flex items-center justify-between gap-3">
         <div class="flex items-center gap-2 text-xs sm:text-sm font-bold text-slate-800">
-          <span class="w-2.5 h-2.5 rounded-full bg-blue-600 animate-ping"></span>
-          <span>Quiz War Live Session • 20 Minutes Total</span>
+          <span id="livePulseDot" class="w-2.5 h-2.5 rounded-full bg-blue-600 animate-ping"></span>
+          <span id="liveSessionLabel">Quiz War Live Session • 20 Minutes Total</span>
         </div>
         <div id="quizTimerBadge" class="px-4 py-1.5 rounded-xl bg-gradient-to-r from-blue-600 to-sky-600 text-white text-sm sm:text-base font-extrabold border border-blue-400/50 shadow-md flex items-center gap-2 tabular-nums" title="Total Quiz Time Remaining">
           <svg class="w-4 h-4 sm:w-5 sm:h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24">
@@ -554,13 +723,16 @@
       // 1. CONFIGURATION & CONSTANTS
       // =========================================================================
       const WEB_APP_URL = "https://script.google.com/macros/s/AKfycbyYt4933oneWFOMADy2Pd8M8NkDFNgOSjaBeo6Emt3J6BjRNHfDfjqiTNMUGN6VGNi0hA/exec";
-      const STORAGE_KEY = "quiz_war_student_attempts_v2";
-      const RETRY_STORAGE_KEY = "quiz_war_retry_tracker_v1";
+      const STUDENT_STORAGE_KEY = "quiz_war_student_attempts_v2";
+      const STUDENT_RETRY_KEY = "quiz_war_retry_tracker_v1";
+      const TEACHER_STORAGE_KEY = "quiz_war_teacher_attempts_v1";
+      const TEACHER_RETRY_KEY = "quiz_war_teacher_retry_tracker_v1";
       const MAX_RETRY_CHANCES = 2;
       const MARKS_PER_QUESTION = 5;
-      const QUIZ_DURATION_SECONDS = 20 * 60; // 20 Minutes total quiz limit
+      const STUDENT_QUIZ_DURATION = 20 * 60; // 20 Minutes
+      const TEACHER_QUIZ_DURATION = 30 * 60; // 30 Minutes
 
-      // Exact 20 AI MCQ Questions for Grade 9–10 (5 Marks Each = 100 Marks Total)
+      // Exact 20 AI MCQ Questions for Grade 9–10 Students (5 Marks Each = 100 Marks Total)
       const AI_QUESTIONS = [
         {
           id: 1,
@@ -804,17 +976,419 @@
         }
       ];
 
+      // 30 Brand-New AI MCQ Questions for Teachers (5 Tough, 5 Moderate, 10 Easy, 10 Very Easy = 150 Marks Total)
+      const TEACHER_QUESTIONS = [
+        // --- 5 TOUGH QUESTIONS ---
+        {
+          id: 101,
+          difficulty: "Tough",
+          topic: "Responsible AI & Fairness",
+          question: "When an AI hiring model trained on historical data systematically under-ranks qualified candidates from underrepresented groups—and those rejected outcomes later become future training data—what phenomenon is occurring?",
+          options: [
+            "Hyperparameter decay",
+            "Algorithmic bias feedback loop",
+            "Tokenization overflow",
+            "Zero-shot quantization"
+          ],
+          correctIndex: 1
+        },
+        {
+          id: 102,
+          difficulty: "Tough",
+          topic: "Deep Learning & ANN",
+          question: "During backpropagation in very deep Artificial Neural Networks, gradients shrinking so close to zero that early layers effectively stop learning is known as:",
+          options: [
+            "The vanishing gradient problem",
+            "Cross-entropy amplification",
+            "Input layer saturation",
+            "Batch normalization drift"
+          ],
+          correctIndex: 0
+        },
+        {
+          id: 103,
+          difficulty: "Tough",
+          topic: "Prompt Engineering & LLMs",
+          question: "Which prompting strategy guides a Large Language Model to decompose a complex reasoning problem into explicit intermediate steps, thereby reducing hallucinations on multi-step tasks?",
+          options: [
+            "Stop-word truncation",
+            "Chain-of-Thought (CoT) prompting",
+            "One-hot encoding",
+            "Random temperature cycling"
+          ],
+          correctIndex: 1
+        },
+        {
+          id: 104,
+          difficulty: "Tough",
+          topic: "Computer Vision & Data Pipeline",
+          question: "An autonomous vehicle's Computer Vision model trained exclusively on sunny daytime roads drops sharply in accuracy during heavy nighttime fog. Which challenge best describes this?",
+          options: [
+            "Semantic tokenization",
+            "Distribution / domain shift in live data",
+            "Lexical ambiguity",
+            "Prompt injection"
+          ],
+          correctIndex: 1
+        },
+        {
+          id: 105,
+          difficulty: "Tough",
+          topic: "Deepfakes & Provenance",
+          question: "Which technical approach verifies whether a digital image or video originated from a real camera or was synthesized by Generative AI using cryptographic metadata?",
+          options: [
+            "Manual pixel cropping",
+            "Content provenance and cryptographic watermarking (e.g., C2PA)",
+            "Increasing JPEG compression",
+            "Converting media to grayscale"
+          ],
+          correctIndex: 1
+        },
+
+        // --- 5 MODERATE QUESTIONS ---
+        {
+          id: 106,
+          difficulty: "Moderate",
+          topic: "Machine Learning",
+          question: "What is the key difference between Supervised Learning and Unsupervised Learning?",
+          options: [
+            "Supervised learning uses labeled input-output pairs; unsupervised learning finds patterns in unlabeled data",
+            "Unsupervised learning cannot run on computers",
+            "Supervised learning only works for video files",
+            "Unsupervised learning requires manual answers for every row"
+          ],
+          correctIndex: 0
+        },
+        {
+          id: 107,
+          difficulty: "Moderate",
+          topic: "AI Data Pipeline",
+          question: "Why is a dataset split into separate training and testing sets before deploying a Machine Learning model?",
+          options: [
+            "To double the physical storage size",
+            "To evaluate how well the model generalizes to unseen data and detect overfitting",
+            "To delete all missing values permanently",
+            "To bypass the need for data collection"
+          ],
+          correctIndex: 1
+        },
+        {
+          id: 108,
+          difficulty: "Moderate",
+          topic: "Neural Networks (ANN)",
+          question: "What is the primary role of activation functions inside the hidden layers of an Artificial Neural Network?",
+          options: [
+            "To store user passwords securely",
+            "To introduce non-linearity so the network can learn complex patterns",
+            "To translate HTML tags into images",
+            "To slow down CPU clock speeds"
+          ],
+          correctIndex: 1
+        },
+        {
+          id: 109,
+          difficulty: "Moderate",
+          topic: "Generative AI & Prompting",
+          question: "How does Retrieval-Augmented Generation (RAG) improve the reliability of a chatbot like ChatGPT in an educational setting?",
+          options: [
+            "It removes all punctuation from answers",
+            "It grounds responses by fetching relevant facts from an external verified knowledge base before generating text",
+            "It replaces all neural networks with spreadsheets",
+            "It prevents users from asking follow-up questions"
+          ],
+          correctIndex: 1
+        },
+        {
+          id: 110,
+          difficulty: "Moderate",
+          topic: "Responsible AI",
+          question: "In Responsible AI, how does 'Explainability' differ from 'Privacy'?",
+          options: [
+            "Explainability focuses on helping humans understand why a model made a decision; privacy protects personal user data",
+            "Privacy explains neural weights; explainability hides student records",
+            "Both terms mean increasing internet bandwidth",
+            "Explainability only applies to computer hardware"
+          ],
+          correctIndex: 0
+        },
+
+        // --- 10 EASY QUESTIONS ---
+        {
+          id: 111,
+          difficulty: "Easy",
+          topic: "Natural Language Processing",
+          question: "In NLP, breaking a sentence into smaller words or sub-word units for processing is called:",
+          options: [
+            "Tokenization",
+            "Pixelation",
+            "Compression",
+            "Rendering"
+          ],
+          correctIndex: 0
+        },
+        {
+          id: 112,
+          difficulty: "Easy",
+          topic: "Computer Vision",
+          question: "Drawing bounding boxes around individual cars, bicycles, and pedestrians in a traffic photo is an example of:",
+          options: [
+            "Object detection",
+            "Audio synthesis",
+            "Spell checking",
+            "Spreadsheet sorting"
+          ],
+          correctIndex: 0
+        },
+        {
+          id: 113,
+          difficulty: "Easy",
+          topic: "Neural Networks (ANN)",
+          question: "Which layer of an Artificial Neural Network produces the final classification or prediction?",
+          options: [
+            "Input Layer",
+            "Output Layer",
+            "Storage Layer",
+            "Browser Layer"
+          ],
+          correctIndex: 1
+        },
+        {
+          id: 114,
+          difficulty: "Easy",
+          topic: "Generative AI",
+          question: "Which capability specifically distinguishes Generative AI from traditional classification AI?",
+          options: [
+            "It only sorts numbers alphabetically",
+            "It can create original text, images, code, or audio based on learned patterns",
+            "It requires no electricity",
+            "It only runs inside printed textbooks"
+          ],
+          correctIndex: 1
+        },
+        {
+          id: 115,
+          difficulty: "Easy",
+          topic: "Deepfakes & Ethics",
+          question: "Why are Deepfakes considered a significant ethical risk in society and education?",
+          options: [
+            "They improve keyboard durability",
+            "They can be misused to spread misinformation, impersonate individuals, and erode public trust",
+            "They automatically repair broken monitors",
+            "They speed up manual handwriting"
+          ],
+          correctIndex: 1
+        },
+        {
+          id: 116,
+          difficulty: "Easy",
+          topic: "Evolution of AI",
+          question: "Early AI systems in the 1970s and 1980s relied mainly on hand-crafted 'if-then' logic. These were called:",
+          options: [
+            "Rule-based expert systems",
+            "Large Language Models",
+            "Diffusion generators",
+            "Quantum neural engines"
+          ],
+          correctIndex: 0
+        },
+        {
+          id: 117,
+          difficulty: "Easy",
+          topic: "Machine Learning",
+          question: "What happens if a Machine Learning model is trained on poor-quality, incomplete, or biased data?",
+          options: [
+            "It automatically corrects every error in society",
+            "Its predictions will also be inaccurate or unfair ('garbage in, garbage out')",
+            "It runs twice as fast with 100% accuracy",
+            "It turns into a hardware router"
+          ],
+          correctIndex: 1
+        },
+        {
+          id: 118,
+          difficulty: "Easy",
+          topic: "Prompt Engineering",
+          question: "When asking an AI assistant to draft a rubric for teachers, what usually improves output quality the most?",
+          options: [
+            "Writing a single vague word like 'rubric'",
+            "Specifying the role, grade level, criteria, tone, and desired output format",
+            "Removing all spaces from the sentence",
+            "Repeating the same word ten times"
+          ],
+          correctIndex: 1
+        },
+        {
+          id: 119,
+          difficulty: "Easy",
+          topic: "AI Impact",
+          question: "Which statement best reflects a balanced view of AI's impact on the workplace?",
+          options: [
+            "AI eliminates every human job overnight",
+            "AI can boost productivity and accessibility while also creating risks of job displacement that require upskilling",
+            "AI has no effect on any industry",
+            "AI only works in agricultural tools"
+          ],
+          correctIndex: 1
+        },
+        {
+          id: 120,
+          difficulty: "Easy",
+          topic: "Responsible AI",
+          question: "Before sharing AI-generated quiz questions or lesson notes with students, what should a responsible teacher always do?",
+          options: [
+            "Distribute them blindly without reading",
+            "Review and fact-check the content for accuracy, age-appropriateness, and bias",
+            "Upload students' private contact lists to public chatbots",
+            "Disable all school privacy guidelines"
+          ],
+          correctIndex: 1
+        },
+
+        // --- 10 VERY EASY QUESTIONS ---
+        {
+          id: 121,
+          difficulty: "Very Easy",
+          topic: "AI Basics",
+          question: "What does the abbreviation AI stand for?",
+          options: [
+            "Automated Internet",
+            "Artificial Intelligence",
+            "Advanced Input",
+            "Audio Interface"
+          ],
+          correctIndex: 1
+        },
+        {
+          id: 122,
+          difficulty: "Very Easy",
+          topic: "Machine Learning",
+          question: "What does the abbreviation ML stand for?",
+          options: [
+            "Manual Logic",
+            "Media Link",
+            "Machine Learning",
+            "Memory Layer"
+          ],
+          correctIndex: 2
+        },
+        {
+          id: 123,
+          difficulty: "Very Easy",
+          topic: "AI in Daily Life",
+          question: "Which of the following is an example of AI used in everyday life?",
+          options: [
+            "A voice assistant like Siri or Google Assistant",
+            "A wooden pencil",
+            "A glass water bottle",
+            "A paper stapler"
+          ],
+          correctIndex: 0
+        },
+        {
+          id: 124,
+          difficulty: "Very Easy",
+          topic: "Computer Vision",
+          question: "What does CV stand for in Artificial Intelligence?",
+          options: [
+            "Cable Voltage",
+            "Computer Vision",
+            "Central Value",
+            "Copy Vector"
+          ],
+          correctIndex: 1
+        },
+        {
+          id: 125,
+          difficulty: "Very Easy",
+          topic: "Generative AI",
+          question: "Which of the following is a well-known Generative AI tool?",
+          options: [
+            "ChatGPT",
+            "A desk lamp",
+            "A whiteboard eraser",
+            "A plastic ruler"
+          ],
+          correctIndex: 0
+        },
+        {
+          id: 126,
+          difficulty: "Very Easy",
+          topic: "Prompt Engineering",
+          question: "What is a 'prompt' when using an AI chatbot?",
+          options: [
+            "The power cable of the laptop",
+            "The text instruction or question a user enters for the AI",
+            "A type of printer ink",
+            "The screen brightness slider"
+          ],
+          correctIndex: 1
+        },
+        {
+          id: 127,
+          difficulty: "Very Easy",
+          topic: "Deepfakes",
+          question: "Realistic fake audio, images, or videos created using AI are called:",
+          options: [
+            "Deepfakes",
+            "Spreadsheets",
+            "Bookmarks",
+            "Firewalls"
+          ],
+          correctIndex: 0
+        },
+        {
+          id: 128,
+          difficulty: "Very Easy",
+          topic: "AI Data Pipeline",
+          question: "Before training an AI model, what must you do first?",
+          options: [
+            "Collect Data",
+            "Delete the operating system",
+            "Turn off the monitor",
+            "Print empty pages"
+          ],
+          correctIndex: 0
+        },
+        {
+          id: 129,
+          difficulty: "Very Easy",
+          topic: "Responsible AI",
+          question: "Which of these is a safe and responsible privacy habit when using AI websites?",
+          options: [
+            "Never share passwords or sensitive personal information",
+            "Post student phone numbers publicly",
+            "Share bank PINs with chatbots",
+            "Click every unknown pop-up link"
+          ],
+          correctIndex: 0
+        },
+        {
+          id: 130,
+          difficulty: "Very Easy",
+          topic: "AI Impact",
+          question: "Which of the following is commonly mentioned as a challenge of rapid AI adoption?",
+          options: [
+            "Faster document drafting",
+            "Potential job displacement in repetitive tasks",
+            "Improved accessibility tools",
+            "Better language translation"
+          ],
+          correctIndex: 1
+        }
+      ];
+
       // =========================================================================
       // 2. APPLICATION STATE
       // =========================================================================
       const state = {
+        mode: "student", // "student" | "teacher"
         studentName: "",
         studentClass: "",
         rollNumber: "",
         activeQuestions: [],
         currentQuestionIndex: 0,
         answers: [],
-        remainingSeconds: QUIZ_DURATION_SECONDS,
+        remainingSeconds: STUDENT_QUIZ_DURATION,
         timerIntervalId: null,
         recordedAttempts: [],
         retryTracker: {},
@@ -827,14 +1401,187 @@
         lastSyncStatus: "Ready"
       };
 
-      // =========================================================================
-      // 3. LOCAL STORAGE & HELPER UTILITIES
-      // =========================================================================
-      function shuffleQuestionsFisherYates(sourceList) {
-        const cloned = sourceList.map((item) => ({
-          ...item,
-          options: [...item.options]
-        }));
+      function getCurrentModeConfig() {
+        if (state.mode === "teacher") {
+          return {
+            role: "Teacher",
+            storageKey: TEACHER_STORAGE_KEY,
+            retryKey: TEACHER_RETRY_KEY,
+            questions: TEACHER_QUESTIONS,
+            durationSeconds: TEACHER_QUIZ_DURATION,
+            durationMinutes: 30,
+            maxMarks: TEACHER_QUESTIONS.length * MARKS_PER_QUESTION,
+            portalBadge: "Quiz War • Faculty AI Proficiency",
+            headerSubtitle: "For Teachers • 30 Mandatory MCQs • 5 Marks Each • Single Attempt",
+            nameLabel: "Teacher Name",
+            namePlaceholder: "e.g., Dr. Priya Verma",
+            classLabel: "Subject / Department",
+            classPlaceholder: "e.g., Computer Science",
+            rollLabel: "Employee / ID Number",
+            rollPlaceholder: "e.g., EMP-204",
+            lockLabel: "Name and Subject/Department"
+          };
+        }
+        return {
+          role: "Student",
+          storageKey: STUDENT_STORAGE_KEY,
+          retryKey: STUDENT_RETRY_KEY,
+          questions: AI_QUESTIONS,
+          durationSeconds: STUDENT_QUIZ_DURATION,
+          durationMinutes: 20,
+          maxMarks: AI_QUESTIONS.length * MARKS_PER_QUESTION,
+          portalBadge: "Quiz War • Grade 9–10 AI Challenge",
+          headerSubtitle: "20 Mandatory MCQs • 5 Marks Each • Single Attempt Policy",
+          nameLabel: "Student Name",
+          namePlaceholder: "e.g., Aarav Sharma",
+          classLabel: "Class / Section",
+          classPlaceholder: "e.g., Grade 9-A",
+          rollLabel: "Roll Number",
+          rollPlaceholder: "e.g., 14",
+          lockLabel: "Name and Class"
+        };
+      }
+
+      function applyPortalTheme(mode) {
+        state.mode = mode;
+        const isTeacher = mode === "teacher";
+        const cfg = getCurrentModeConfig();
+
+        document.body.setAttribute("data-mode", isTeacher ? "teacher" : "student");
+
+        const header = document.getElementById("mainHeader");
+        const logoBox = document.getElementById("headerLogoBox");
+        const subtitle = document.getElementById("headerSubtitle");
+        const syncPill = document.getElementById("headerSyncPill");
+        const syncDot = document.getElementById("headerSyncDot");
+
+        if (isTeacher) {
+          header.className = "sticky top-0 z-40 bg-white/90 backdrop-blur-xl border-b border-teal-200/80 shadow-sm transition-colors duration-300";
+          logoBox.className = "w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-600 via-teal-500 to-cyan-600 text-white flex items-center justify-center shadow-md shadow-emerald-600/25 border border-white/40 shrink-0 transition-all duration-300";
+          syncPill.className = "flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-800 border border-emerald-200 transition-colors";
+          syncDot.className = "w-2 h-2 rounded-full bg-emerald-600 shadow-[0_0_8px_rgba(5,150,105,0.65)]";
+        } else {
+          header.className = "sticky top-0 z-40 bg-white/90 backdrop-blur-xl border-b border-sky-200/80 shadow-sm transition-colors duration-300";
+          logoBox.className = "w-10 h-10 rounded-xl bg-gradient-to-br from-blue-600 via-sky-500 to-cyan-500 text-white flex items-center justify-center shadow-md shadow-blue-600/25 border border-white/40 shrink-0 transition-all duration-300";
+          syncPill.className = "flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-sky-50 text-sky-800 border border-sky-200 transition-colors";
+          syncDot.className = "w-2 h-2 rounded-full bg-blue-600 shadow-[0_0_8px_rgba(37,99,235,0.65)]";
+        }
+
+        if (subtitle) subtitle.textContent = cfg.headerSubtitle;
+
+        // Update start screen copy & accents
+        const startBadge = document.getElementById("startPortalBadge");
+        const startDesc = document.getElementById("startPortalDesc");
+        const totalMarksBox = document.getElementById("startTotalMarksBox");
+        const totalMarksVal = document.getElementById("startTotalMarksValue");
+        const infoCard1 = document.getElementById("infoCard1");
+        const infoBadge1 = document.getElementById("infoBadge1");
+        const infoTitle1 = document.getElementById("infoTitle1");
+        const infoCard2 = document.getElementById("infoCard2");
+        const infoBadge2 = document.getElementById("infoBadge2");
+        const infoSub2 = document.getElementById("infoSub2");
+        const infoCard3 = document.getElementById("infoCard3");
+        const infoBadge3 = document.getElementById("infoBadge3");
+        const infoSub3 = document.getElementById("infoSub3");
+        const nameLabel = document.getElementById("nameFieldLabel");
+        const classLabel = document.getElementById("classFieldLabel");
+        const rollLabel = document.getElementById("rollFieldLabel");
+        const nameInput = document.getElementById("studentNameInput");
+        const classInput = document.getElementById("studentClassInput");
+        const rollInput = document.getElementById("studentRollInput");
+        const stars = [
+          document.getElementById("nameFieldStar"),
+          document.getElementById("classFieldStar"),
+          document.getElementById("rollFieldStar")
+        ];
+        const livePulseDot = document.getElementById("livePulseDot");
+        const liveSessionLabel = document.getElementById("liveSessionLabel");
+        const stickyTimerBanner = document.getElementById("stickyTimerBanner");
+        const progressBar = document.getElementById("quizProgressBar");
+
+        if (startBadge) {
+          startBadge.textContent = cfg.portalBadge;
+          startBadge.className = isTeacher
+            ? "inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-800 border border-emerald-200 mb-2.5"
+            : "inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-blue-50 text-blue-700 border border-blue-200 mb-2.5";
+        }
+        if (startDesc) {
+          startDesc.innerHTML = isTeacher
+            ? `Enter your name, subject/department, and employee ID to begin. The same <strong class="text-emerald-700 font-semibold">${cfg.lockLabel}</strong> combination cannot be used more than once.`
+            : `Enter your name, class, and roll number to begin. The same <strong class="text-blue-600 font-semibold">${cfg.lockLabel}</strong> combination cannot be used more than once.`;
+        }
+        if (totalMarksBox) {
+          totalMarksBox.className = isTeacher
+            ? "flex sm:flex-col items-center sm:items-end justify-between bg-emerald-50/90 px-4 py-3 rounded-xl border border-emerald-200 shrink-0"
+            : "flex sm:flex-col items-center sm:items-end justify-between bg-sky-50/90 px-4 py-3 rounded-xl border border-sky-200 shrink-0";
+        }
+        if (totalMarksVal) {
+          totalMarksVal.className = isTeacher
+            ? "text-2xl font-extrabold bg-gradient-to-r from-emerald-600 to-teal-500 bg-clip-text text-transparent"
+            : "text-2xl font-extrabold bg-gradient-to-r from-blue-600 to-sky-500 bg-clip-text text-transparent";
+          totalMarksVal.innerHTML = `${cfg.maxMarks} <span class="text-xs font-semibold text-slate-500">pts</span>`;
+        }
+        if (infoCard1 && infoBadge1 && infoTitle1) {
+          infoCard1.className = isTeacher ? "flex items-center gap-3 p-3.5 rounded-xl bg-teal-50/80 border border-teal-200/80" : "flex items-center gap-3 p-3.5 rounded-xl bg-sky-50/80 border border-sky-200/80";
+          infoBadge1.className = isTeacher ? "w-9 h-9 rounded-lg bg-teal-500/15 text-teal-800 border border-teal-300 flex items-center justify-center font-bold text-sm shrink-0" : "w-9 h-9 rounded-lg bg-sky-500/15 text-sky-700 border border-sky-300 flex items-center justify-center font-bold text-sm shrink-0";
+          infoBadge1.textContent = String(cfg.questions.length);
+          infoTitle1.textContent = `${cfg.questions.length} AI Questions`;
+        }
+        if (infoCard2 && infoBadge2 && infoSub2) {
+          infoCard2.className = isTeacher ? "flex items-center gap-3 p-3.5 rounded-xl bg-emerald-50/80 border border-emerald-200/80" : "flex items-center gap-3 p-3.5 rounded-xl bg-blue-50/80 border border-blue-200/80";
+          infoBadge2.className = isTeacher ? "w-9 h-9 rounded-lg bg-emerald-600/15 text-emerald-800 border border-emerald-300 flex items-center justify-center font-bold text-sm shrink-0" : "w-9 h-9 rounded-lg bg-blue-600/15 text-blue-700 border border-blue-300 flex items-center justify-center font-bold text-sm shrink-0";
+          infoSub2.textContent = `${cfg.durationMinutes} Minutes • No negative marks`;
+        }
+        if (infoCard3 && infoBadge3 && infoSub3) {
+          infoCard3.className = isTeacher ? "flex items-center gap-3 p-3.5 rounded-xl bg-teal-50/80 border border-teal-200/80" : "flex items-center gap-3 p-3.5 rounded-xl bg-sky-50/80 border border-sky-200/80";
+          infoBadge3.className = isTeacher ? "w-9 h-9 rounded-lg bg-teal-500/15 text-teal-800 border border-teal-300 flex items-center justify-center font-bold text-sm shrink-0" : "w-9 h-9 rounded-lg bg-sky-500/15 text-sky-700 border border-sky-300 flex items-center justify-center font-bold text-sm shrink-0";
+          infoSub3.textContent = isTeacher ? "Locked by Name & Dept." : "Locked by Name & Class";
+        }
+
+        if (nameLabel) nameLabel.textContent = cfg.nameLabel;
+        if (classLabel) classLabel.textContent = cfg.classLabel;
+        if (rollLabel) rollLabel.textContent = cfg.rollLabel;
+        if (nameInput) nameInput.placeholder = cfg.namePlaceholder;
+        if (classInput) classInput.placeholder = cfg.classPlaceholder;
+        if (rollInput) rollInput.placeholder = cfg.rollPlaceholder;
+
+        const inputCls = isTeacher
+          ? "w-full px-4 py-3 rounded-xl border border-teal-200 bg-white text-slate-900 placeholder-slate-400 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-emerald-500/35 focus:border-emerald-600 transition shadow-sm"
+          : "w-full px-4 py-3 rounded-xl border border-sky-200 bg-white text-slate-900 placeholder-slate-400 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-blue-500/35 focus:border-blue-600 transition shadow-sm";
+        if (nameInput) nameInput.className = inputCls;
+        if (classInput) classInput.className = inputCls;
+        if (rollInput) rollInput.className = inputCls;
+
+        stars.forEach((s) => {
+          if (s) s.className = isTeacher ? "text-emerald-600" : "text-blue-600";
+        });
+
+        if (stickyTimerBanner) {
+          stickyTimerBanner.className = isTeacher
+            ? "sticky top-16 z-30 glass-card rounded-2xl px-4 py-3 border-2 border-teal-300/90 shadow-lg flex items-center justify-between gap-3"
+            : "sticky top-16 z-30 glass-card rounded-2xl px-4 py-3 border-2 border-blue-300/90 shadow-lg flex items-center justify-between gap-3";
+        }
+        if (livePulseDot) {
+          livePulseDot.className = isTeacher ? "w-2.5 h-2.5 rounded-full bg-emerald-600 animate-ping" : "w-2.5 h-2.5 rounded-full bg-blue-600 animate-ping";
+        }
+        if (liveSessionLabel) {
+          liveSessionLabel.textContent = isTeacher
+            ? `Quiz War Faculty Session • ${cfg.durationMinutes} Minutes Total`
+            : `Quiz War Live Session • ${cfg.durationMinutes} Minutes Total`;
+        }
+        if (progressBar) {
+          progressBar.className = isTeacher
+            ? "bg-gradient-to-r from-emerald-600 to-teal-400 h-full rounded-full transition-all duration-300 shadow-[0_0_10px_rgba(5,150,105,0.4)]"
+            : "bg-gradient-to-r from-blue-600 to-sky-400 h-full rounded-full transition-all duration-300 shadow-[0_0_10px_rgba(37,99,235,0.4)]";
+        }
+
+        // Load mode-specific attempts and retry trackers from separate localStorage namespaces
+        state.recordedAttempts = loadRecordedAttempts();
+        state.retryTracker = loadRetryTracker();
+      }
+
+      function shuffleQuestionsFisherYates(sourceArray) {
+        const cloned = sourceArray.map((q) => ({ ...q, options: [...q.options] }));
         for (let i = cloned.length - 1; i > 0; i--) {
           const j = Math.floor(Math.random() * (i + 1));
           const temp = cloned[i];
@@ -892,14 +1639,17 @@
               "flex items-center gap-2 px-3.5 py-1.5 rounded-xl bg-amber-500 text-slate-950 text-xs sm:text-sm font-extrabold border border-amber-300 shadow-sm tabular-nums";
           }
         } else {
-          // Standard Royal Blue / Ocean Azure state
+          // Standard Theme state (Royal Blue for Students / Emerald-Teal for Teachers)
+          const isTeacher = state.mode === "teacher";
           if (timerBadge) {
-            timerBadge.className =
-              "px-4 py-1.5 rounded-xl bg-gradient-to-r from-blue-600 to-sky-600 text-white text-sm sm:text-base font-extrabold border border-blue-400/50 shadow-md flex items-center gap-2 tabular-nums";
+            timerBadge.className = isTeacher
+              ? "px-4 py-1.5 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 text-white text-sm sm:text-base font-extrabold border border-emerald-400/50 shadow-md flex items-center gap-2 tabular-nums"
+              : "px-4 py-1.5 rounded-xl bg-gradient-to-r from-blue-600 to-sky-600 text-white text-sm sm:text-base font-extrabold border border-blue-400/50 shadow-md flex items-center gap-2 tabular-nums";
           }
           if (headerTimerBadge && state.isQuizActive) {
-            headerTimerBadge.className =
-              "flex items-center gap-2 px-3.5 py-1.5 rounded-xl bg-gradient-to-r from-blue-600 to-sky-600 text-white text-xs sm:text-sm font-extrabold border border-blue-400/60 shadow-md tabular-nums";
+            headerTimerBadge.className = isTeacher
+              ? "flex items-center gap-2 px-3.5 py-1.5 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 text-white text-xs sm:text-sm font-extrabold border border-emerald-400/60 shadow-md tabular-nums"
+              : "flex items-center gap-2 px-3.5 py-1.5 rounded-xl bg-gradient-to-r from-blue-600 to-sky-600 text-white text-xs sm:text-sm font-extrabold border border-blue-400/60 shadow-md tabular-nums";
           }
         }
       }
@@ -916,16 +1666,9 @@
         }
       }
 
-      function stopQuizTimer() {
-        if (state.timerIntervalId !== null) {
-          clearInterval(state.timerIntervalId);
-          state.timerIntervalId = null;
-        }
-      }
-
       function startQuizTimer() {
         stopQuizTimer();
-        state.remainingSeconds = QUIZ_DURATION_SECONDS;
+        state.remainingSeconds = getCurrentModeConfig().durationSeconds;
         updateTimerDisplay();
 
         state.timerIntervalId = setInterval(() => {
@@ -970,7 +1713,7 @@
 
       function loadRecordedAttempts() {
         try {
-          const raw = localStorage.getItem(STORAGE_KEY);
+          const raw = localStorage.getItem(getCurrentModeConfig().storageKey);
           if (!raw) return [];
           const parsed = JSON.parse(raw);
           return Array.isArray(parsed) ? parsed : [];
@@ -982,7 +1725,7 @@
 
       function saveRecordedAttempts(list) {
         try {
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
+          localStorage.setItem(getCurrentModeConfig().storageKey, JSON.stringify(list));
         } catch (err) {
           console.warn("Could not write to localStorage:", err);
         }
@@ -990,7 +1733,7 @@
 
       function loadRetryTracker() {
         try {
-          const raw = localStorage.getItem(RETRY_STORAGE_KEY);
+          const raw = localStorage.getItem(getCurrentModeConfig().retryKey);
           if (!raw) return {};
           const parsed = JSON.parse(raw);
           return parsed && typeof parsed === "object" ? parsed : {};
@@ -1002,7 +1745,7 @@
 
       function saveRetryTracker(tracker) {
         try {
-          localStorage.setItem(RETRY_STORAGE_KEY, JSON.stringify(tracker));
+          localStorage.setItem(getCurrentModeConfig().retryKey, JSON.stringify(tracker));
         } catch (err) {
           console.warn("Could not save retry tracker:", err);
         }
@@ -1129,9 +1872,10 @@
           const parallaxY = (smoothY - height * 0.5) * 0.025;
 
           // 1. Subtle Top Architectural Micro-Dot Matrix
+          const isTeacherTheme = state.mode === "teacher";
           const dotSpacing = 44;
           const maxDotY = height * 0.58;
-          ctx.fillStyle = "rgba(2, 132, 199, 0.14)";
+          ctx.fillStyle = isTeacherTheme ? "rgba(13, 148, 136, 0.14)" : "rgba(2, 132, 199, 0.14)";
           for (let gx = (parallaxX % dotSpacing); gx < width; gx += dotSpacing) {
             for (let gy = 24; gy < maxDotY; gy += dotSpacing) {
               ctx.fillRect(gx, gy, 1.4, 1.4);
@@ -1146,9 +1890,9 @@
 
           // Soft horizon glow band
           const horizonGlow = ctx.createLinearGradient(0, horizonY - 40, 0, horizonY + 80);
-          horizonGlow.addColorStop(0, "rgba(56, 189, 248, 0)");
-          horizonGlow.addColorStop(0.5, "rgba(56, 189, 248, 0.18)");
-          horizonGlow.addColorStop(1, "rgba(37, 99, 235, 0)");
+          horizonGlow.addColorStop(0, isTeacherTheme ? "rgba(45, 212, 191, 0)" : "rgba(56, 189, 248, 0)");
+          horizonGlow.addColorStop(0.5, isTeacherTheme ? "rgba(45, 212, 191, 0.18)" : "rgba(56, 189, 248, 0.18)");
+          horizonGlow.addColorStop(1, isTeacherTheme ? "rgba(5, 150, 105, 0)" : "rgba(37, 99, 235, 0)");
           ctx.fillStyle = horizonGlow;
           ctx.fillRect(0, horizonY - 40, width, 120);
 
@@ -1161,7 +1905,9 @@
             ctx.beginPath();
             ctx.moveTo(vanishX + spread * 0.14, horizonY);
             ctx.lineTo(bottomX, bottomY);
-            ctx.strokeStyle = `rgba(2, 132, 199, ${0.2 * edgeFade})`;
+            ctx.strokeStyle = isTeacherTheme
+              ? `rgba(13, 148, 136, ${0.2 * edgeFade})`
+              : `rgba(2, 132, 199, ${0.2 * edgeFade})`;
             ctx.lineWidth = 1;
             ctx.stroke();
           }
@@ -1176,12 +1922,14 @@
             ctx.beginPath();
             ctx.moveTo(0, y);
             ctx.lineTo(width, y);
-            ctx.strokeStyle = `rgba(14, 165, 233, ${0.22 * eased})`;
+            ctx.strokeStyle = isTeacherTheme
+              ? `rgba(16, 185, 129, ${0.22 * eased})`
+              : `rgba(14, 165, 233, ${0.22 * eased})`;
             ctx.lineWidth = 1;
             ctx.stroke();
           }
 
-          // Traveling royal-blue & ocean-azure light pulses along floor lanes
+          // Traveling light pulses along floor lanes
           for (let p = 0; p < pulses.length; p++) {
             const pulse = pulses[p];
             pulse.progress += pulse.speed;
@@ -1196,10 +1944,15 @@
             const x2 = vanishX + spread * (0.14 + 2.66 * t2);
             const y2 = horizonY + t2 * gridHeight;
 
-            const isRoyalPulse = p % 2 === 0;
+            const isPrimaryPulse = p % 2 === 0;
             const beamGrad = ctx.createLinearGradient(x1, y1, x2, y2);
-            beamGrad.addColorStop(0, isRoyalPulse ? "rgba(37, 99, 235, 0)" : "rgba(2, 132, 199, 0)");
-            beamGrad.addColorStop(1, isRoyalPulse ? `rgba(37, 99, 235, ${0.5 * t2})` : `rgba(2, 132, 199, ${0.5 * t2})`);
+            if (isTeacherTheme) {
+              beamGrad.addColorStop(0, isPrimaryPulse ? "rgba(5, 150, 105, 0)" : "rgba(13, 148, 136, 0)");
+              beamGrad.addColorStop(1, isPrimaryPulse ? `rgba(5, 150, 105, ${0.5 * t2})` : `rgba(13, 148, 136, ${0.5 * t2})`);
+            } else {
+              beamGrad.addColorStop(0, isPrimaryPulse ? "rgba(37, 99, 235, 0)" : "rgba(2, 132, 199, 0)");
+              beamGrad.addColorStop(1, isPrimaryPulse ? `rgba(37, 99, 235, ${0.5 * t2})` : `rgba(2, 132, 199, ${0.5 * t2})`);
+            }
 
             ctx.beginPath();
             ctx.moveTo(x1, y1);
@@ -1225,12 +1978,15 @@
 
             const drawX = pr.x + parallaxX * pr.depth;
             const drawY = pr.y + parallaxY * pr.depth;
+            const colorRGB = isTeacherTheme
+              ? (i % 3 === 0 ? "5, 150, 105" : i % 3 === 1 ? "13, 148, 136" : "45, 212, 191")
+              : pr.hue;
 
             ctx.save();
             drawPolygon(drawX, drawY, pr.size, pr.sides, pr.rot);
-            ctx.fillStyle = `rgba(${pr.hue}, 0.07)`;
+            ctx.fillStyle = `rgba(${colorRGB}, 0.07)`;
             ctx.fill();
-            ctx.strokeStyle = `rgba(${pr.hue}, 0.28)`;
+            ctx.strokeStyle = `rgba(${colorRGB}, 0.28)`;
             ctx.lineWidth = 1.2;
             ctx.stroke();
             ctx.restore();
@@ -1607,35 +2363,25 @@
           // 3rd violation -> All 2 retry chances exhausted -> Permanent Disqualification
           document.getElementById("terminationStatusPill").textContent = "Disqualified • 0 Retry Chances Left";
           document.getElementById("terminationHeading").textContent = "Quiz Permanently Terminated";
-          document.getElementById("terminationMessage").innerHTML =
-            `A 3rd violation was detected (<strong>${escapeHtml(reasonLabel)}</strong>). Fullscreen has been exited and all <strong>2 retry chances</strong> have been exhausted.`;
-
-          document.getElementById("termRetriesLeftLabel").textContent = `0 of ${MAX_RETRY_CHANCES} Chances Left`;
-          document.getElementById("termRetriesLeftLabel").className = "text-xl font-extrabold text-rose-700 mt-0.5";
-          dotsContainer.innerHTML = Array.from({ length: MAX_RETRY_CHANCES }, () =>
-            `<span class="w-3.5 h-3.5 rounded-full bg-rose-300"></span>`
-          ).join("");
-
-          retryActions.classList.add("hidden");
-          disqFinalBox.classList.remove("hidden");
-
-          // Permanently record 0/100 disqualified attempt for this Name + Class
+          // Permanently record 0/maxMarks disqualified attempt
+          const cfg = getCurrentModeConfig();
           const timestamp = new Date().toLocaleString();
           const disqPayload = {
             timestamp,
+            role: cfg.role,
             name: state.studentName,
             studentName: state.studentName,
             studentClass: state.studentClass,
             className: state.studentClass,
             rollNumber: state.rollNumber,
             score: 0,
-            maxMarks: AI_QUESTIONS.length * MARKS_PER_QUESTION,
+            maxMarks: cfg.maxMarks,
             percentage: "0%",
             correct: 0,
-            incorrect: AI_QUESTIONS.length,
+            incorrect: cfg.questions.length,
             status: `Disqualified (${reasonLabel})`,
             answersSummary: "TERMINATED_VIOLATION",
-            answersArray: new Array(AI_QUESTIONS.length).fill(null),
+            answersArray: new Array(cfg.questions.length).fill(null),
             syncStatus: "Pending"
           };
 
@@ -1651,11 +2397,12 @@
       }
 
       async function startOrRestartQuizSession() {
+        const cfg = getCurrentModeConfig();
         // Request mandatory fullscreen directly inside the user-gesture click chain
         const enteredFs = await enterMandatoryFullscreen();
 
-        // Generate a fresh Fisher-Yates shuffled copy of all 20 questions for this attempt
-        state.activeQuestions = shuffleQuestionsFisherYates(AI_QUESTIONS);
+        // Generate a fresh Fisher-Yates shuffled copy of mode questions for this attempt
+        state.activeQuestions = shuffleQuestionsFisherYates(cfg.questions);
         state.currentQuestionIndex = 0;
         state.answers = new Array(state.activeQuestions.length).fill(null);
         state.fullscreenActivated = enteredFs;
@@ -1674,11 +2421,20 @@
           .join("")
           .toUpperCase();
 
-        document.getElementById("studentAvatar").textContent = initials || "ST";
+        const avatarEl = document.getElementById("studentAvatar");
+        avatarEl.textContent = initials || (state.mode === "teacher" ? "TR" : "ST");
+        avatarEl.className = state.mode === "teacher"
+          ? "w-9 h-9 rounded-xl bg-gradient-to-br from-emerald-600 to-teal-500 text-white font-bold text-sm flex items-center justify-center uppercase shadow-sm border border-white/40"
+          : "w-9 h-9 rounded-xl bg-gradient-to-br from-blue-600 to-sky-500 text-white font-bold text-sm flex items-center justify-center uppercase shadow-sm border border-white/40";
+
         document.getElementById("activeStudentName").textContent = state.studentName;
-        document.getElementById("activeStudentMeta").textContent = `Class: ${state.studentClass} • Roll No: ${state.rollNumber}`;
+        document.getElementById("activeStudentMeta").textContent =
+          state.mode === "teacher"
+            ? `Dept: ${state.studentClass} • ID: ${state.rollNumber}`
+            : `Class: ${state.studentClass} • Roll No: ${state.rollNumber}`;
         updateProctorHeaderBadge();
 
+        document.getElementById("homeScreen").classList.add("hidden");
         document.getElementById("startScreen").classList.add("hidden");
         document.getElementById("resultsScreen").classList.add("hidden");
         document.getElementById("terminationScreen").classList.add("hidden");
@@ -1724,11 +2480,12 @@
             isSelected ? "selected" : ""
           }`;
 
+          const isTeacher = state.mode === "teacher";
           btn.innerHTML = `
             <span class="w-8 h-8 rounded-lg flex items-center justify-center text-xs font-bold shrink-0 transition ${
               isSelected
-                ? "bg-gradient-to-br from-blue-600 to-sky-600 text-white shadow-sm"
-                : "bg-sky-50 text-sky-800 border border-sky-200"
+                ? (isTeacher ? "bg-gradient-to-br from-emerald-600 to-teal-600 text-white shadow-sm" : "bg-gradient-to-br from-blue-600 to-sky-600 text-white shadow-sm")
+                : (isTeacher ? "bg-teal-50 text-teal-800 border border-teal-200" : "bg-sky-50 text-sky-800 border border-sky-200")
             }">
               ${letters[idx]}
             </span>
@@ -1747,13 +2504,14 @@
       }
 
       async function finalizeAndSubmitQuiz(isAutoTimeout = false) {
+        const cfg = getCurrentModeConfig();
         // Deactivate anti-cheat listener, stop countdown timer, and exit fullscreen cleanly
         state.isQuizActive = false;
         state.fullscreenActivated = false;
         stopQuizTimer();
         await exitFullscreenSafely();
 
-        const questionsList = state.activeQuestions.length ? state.activeQuestions : AI_QUESTIONS;
+        const questionsList = state.activeQuestions.length ? state.activeQuestions : cfg.questions;
         let correctCount = 0;
         let answeredCount = 0;
         const letters = ["A", "B", "C", "D"];
@@ -1775,6 +2533,7 @@
 
         const payload = {
           timestamp,
+          role: cfg.role,
           name: state.studentName,
           studentName: state.studentName,
           studentClass: state.studentClass,
@@ -1807,6 +2566,8 @@
       }
 
       function renderResultsScreen(result) {
+        const cfg = getCurrentModeConfig();
+        document.getElementById("homeScreen").classList.add("hidden");
         document.getElementById("startScreen").classList.add("hidden");
         document.getElementById("quizScreen").classList.add("hidden");
         document.getElementById("resultsScreen").classList.remove("hidden");
@@ -1816,9 +2577,10 @@
             ? result.questionsSnapshot
             : state.activeQuestions.length
             ? state.activeQuestions
-            : AI_QUESTIONS;
+            : cfg.questions;
 
-        const percentageNum = Math.round((result.score / (result.maxMarks || 100)) * 100);
+        const maxMarks = result.maxMarks || cfg.maxMarks;
+        const percentageNum = Math.round((result.score / maxMarks) * 100);
         const scoreBadge = document.getElementById("scoreBadgeContainer");
         const feedbackBanner = document.getElementById("performanceFeedbackBanner");
         const submissionPill = document.getElementById("resultSubmissionPill");
@@ -1827,10 +2589,11 @@
         if (result.isAutoTimeout) {
           submissionPill.className =
             "inline-flex items-center gap-2 px-3.5 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-900 border border-amber-300 mb-3";
-          submissionPillText.textContent = "Time's Up (20:00) • Auto-Submitted & Single Attempt Locked";
+          submissionPillText.textContent = `Time's Up (${cfg.durationMinutes}:00) • Auto-Submitted & Single Attempt Locked`;
         } else {
-          submissionPill.className =
-            "inline-flex items-center gap-2 px-3.5 py-1 rounded-full text-xs font-bold bg-sky-100 text-sky-800 border border-sky-200 mb-3";
+          submissionPill.className = state.mode === "teacher"
+            ? "inline-flex items-center gap-2 px-3.5 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800 border border-emerald-200 mb-3"
+            : "inline-flex items-center gap-2 px-3.5 py-1 rounded-full text-xs font-bold bg-sky-100 text-sky-800 border border-sky-200 mb-3";
           submissionPillText.textContent = "Quiz Submitted & Single Attempt Locked";
         }
 
@@ -1841,9 +2604,20 @@
             ? `Good Effort, ${result.name}!`
             : `Keep Practicing, ${result.name}!`;
 
-        document.getElementById("resultClassSubheading").textContent = `Class: ${result.studentClass} • Roll No: ${result.rollNumber || "—"} • Submitted on ${result.timestamp}`;
-        document.getElementById("finalScoreValue").textContent = result.score;
-        document.getElementById("finalPercentageBadge").textContent = `${percentageNum}% Score`;
+        document.getElementById("resultClassSubheading").textContent =
+          state.mode === "teacher"
+            ? `Subject/Dept: ${result.studentClass} • ID: ${result.rollNumber || "—"} • Submitted on ${result.timestamp}`
+            : `Class: ${result.studentClass} • Roll No: ${result.rollNumber || "—"} • Submitted on ${result.timestamp}`;
+
+        scoreBadge.innerHTML = `
+          <span class="text-xs uppercase tracking-widest font-semibold text-white/80">Total Score</span>
+          <div class="text-4xl sm:text-5xl font-extrabold mt-1 tracking-tight">
+            <span id="finalScoreValue">${result.score}</span><span class="text-2xl text-white/80 font-semibold"> / ${maxMarks}</span>
+          </div>
+          <span id="finalPercentageBadge" class="mt-2 px-3 py-0.5 rounded-full text-xs font-bold bg-white/20 text-white border border-white/25">
+            ${percentageNum}% Score
+          </span>
+        `;
         document.getElementById("correctCountStat").textContent = result.correct;
         document.getElementById("incorrectCountStat").textContent = result.incorrect;
         const answeredTotal = typeof result.answeredCount === "number" ? result.answeredCount : questionsList.length;
@@ -1868,15 +2642,16 @@
                   <span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-100 text-amber-900 border border-amber-300">Top Tier (&gt;80%)</span>
                 </div>
                 <p class="text-xs sm:text-sm text-slate-700 mt-1 leading-relaxed">
-                  Bravo, <strong>${escapeHtml(result.name)}</strong>! Scoring <strong>${result.score}/100 (${percentageNum}%)</strong> shows remarkable command over Artificial Intelligence, Neural Networks, Computer Vision, and Responsible AI. Keep shining!
+                  Bravo, <strong>${escapeHtml(result.name)}</strong>! Scoring <strong>${result.score}/${maxMarks} (${percentageNum}%)</strong> shows remarkable command over Artificial Intelligence, Neural Networks, Computer Vision, and Responsible AI. Keep shining!
                 </p>
               </div>
             </div>
           `;
           triggerVictoryAnimation();
         } else if (percentageNum >= 50) {
-          scoreBadge.className =
-            "my-6 inline-flex flex-col items-center justify-center px-9 py-5 rounded-2xl bg-gradient-to-br from-blue-600 via-sky-600 to-cyan-500 text-white shadow-xl shadow-blue-600/25 border border-white/30";
+          scoreBadge.className = state.mode === "teacher"
+            ? "my-6 inline-flex flex-col items-center justify-center px-9 py-5 rounded-2xl bg-gradient-to-br from-emerald-600 via-teal-600 to-cyan-600 text-white shadow-xl shadow-emerald-600/25 border border-white/30"
+            : "my-6 inline-flex flex-col items-center justify-center px-9 py-5 rounded-2xl bg-gradient-to-br from-blue-600 via-sky-600 to-cyan-500 text-white shadow-xl shadow-blue-600/25 border border-white/30";
           feedbackBanner.className =
             "max-w-xl mx-auto mb-6 p-4 sm:p-5 rounded-2xl border border-sky-300 bg-gradient-to-r from-sky-50/95 to-indigo-50/95 text-left shadow-sm";
           feedbackBanner.innerHTML = `
@@ -1892,7 +2667,7 @@
                   <span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-sky-100 text-sky-800 border border-sky-300">50% – 80% Tier</span>
                 </div>
                 <p class="text-xs sm:text-sm text-slate-700 mt-1 leading-relaxed">
-                  You scored <strong>${result.score}/100 (${percentageNum}%)</strong>—you already have a good grasp of core AI ideas, and with just a little more focus on topics like Prompt Engineering, Deep Learning, and the AI Data Pipeline, you can easily break past 80%!
+                  You scored <strong>${result.score}/${maxMarks} (${percentageNum}%)</strong>—you already have a good grasp of core AI ideas, and with just a little more focus on topics like Prompt Engineering, Deep Learning, and the AI Data Pipeline, you can easily break past 80%!
                 </p>
               </div>
             </div>
@@ -1902,9 +2677,8 @@
             "my-6 inline-flex flex-col items-center justify-center px-9 py-5 rounded-2xl bg-gradient-to-br from-slate-700 via-blue-800 to-sky-800 text-white shadow-xl shadow-slate-700/20 border border-white/25";
           const lowTierDetail =
             percentageNum < 25
-              ? `With <strong>${result.score}/100 (${percentageNum}%)</strong>, your AI basics need focused strengthening. Start by reviewing what Artificial Intelligence is, how Machine Learning learns from data, and everyday AI examples in the answer key below.`
-              : `With <strong>${result.score}/100 (${percentageNum}%)</strong>, you're beginning to recognize key terms, but you need to improvise your conceptual clarity on Neural Networks (ANN), Computer Vision, NLP, and Responsible AI practices.`;
-
+              ? `With <strong>${result.score}/${maxMarks} (${percentageNum}%)</strong>, your AI basics need focused strengthening. Start by reviewing what Artificial Intelligence is, how Machine Learning learns from data, and everyday AI examples in the answer key below.`
+              : `With <strong>${result.score}/${maxMarks} (${percentageNum}%)</strong>, you're beginning to recognize key terms, but you need to improvise your conceptual clarity on Neural Networks (ANN), Computer Vision, NLP, and Responsible AI practices.`;
           feedbackBanner.className =
             "max-w-xl mx-auto mb-6 p-4 sm:p-5 rounded-2xl border border-rose-200 bg-gradient-to-r from-rose-50/95 via-sky-50/90 to-white text-left shadow-sm";
           feedbackBanner.innerHTML = `
@@ -1981,37 +2755,37 @@
         state.recordedAttempts = loadRecordedAttempts();
         state.retryTracker = loadRetryTracker();
 
-        // 1. Mandatory Fullscreen Exit Detection (ESC or browser exit fullscreen control)
-        const onFullscreenChange = () => {
-          if (state.isQuizActive && state.fullscreenActivated && !getFullscreenElement()) {
-            handleFocusViolation("Fullscreen Mode Exited");
-          }
+        // Home Page Dual-Portal Navigation
+        const openPortal = (mode) => {
+          applyPortalTheme(mode);
+          document.getElementById("homeScreen").classList.add("hidden");
+          document.getElementById("quizScreen").classList.add("hidden");
+          document.getElementById("resultsScreen").classList.add("hidden");
+          document.getElementById("terminationScreen").classList.add("hidden");
+          document.getElementById("startScreen").classList.remove("hidden");
+          document.getElementById("studentNameInput").value = "";
+          document.getElementById("studentClassInput").value = "";
+          document.getElementById("studentRollInput").value = "";
+          hideStartAlert();
         };
-        document.addEventListener("fullscreenchange", onFullscreenChange);
-        document.addEventListener("webkitfullscreenchange", onFullscreenChange);
-        document.addEventListener("msfullscreenchange", onFullscreenChange);
 
-        // 2. Tab Switch & Browser Minimize Detection
-        document.addEventListener("visibilitychange", () => {
-          if ((document.hidden || document.visibilityState === "hidden") && state.isQuizActive) {
-            handleFocusViolation("Tab Switched or Browser Minimized");
-          }
-        });
+        const returnToHomePortal = async () => {
+          state.isQuizActive = false;
+          state.fullscreenActivated = false;
+          stopQuizTimer();
+          await exitFullscreenSafely();
+          applyPortalTheme("student");
+          document.getElementById("headerSubtitle").textContent = "Select Your Portal • Single Attempt Policy";
+          document.getElementById("startScreen").classList.add("hidden");
+          document.getElementById("quizScreen").classList.add("hidden");
+          document.getElementById("resultsScreen").classList.add("hidden");
+          document.getElementById("terminationScreen").classList.add("hidden");
+          document.getElementById("homeScreen").classList.remove("hidden");
+        };
 
-        // 3. Browser Window / Application Switch Detection (Alt+Tab, Cmd+Tab, clicking outside)
-        window.addEventListener("blur", () => {
-          if (state.isQuizActive) {
-            handleFocusViolation("Browser Window Changed or Unfocused");
-          }
-        });
-
-        // 4. Page Unload / Hide Detection
-        window.addEventListener("pagehide", () => {
-          if (state.isQuizActive) {
-            handleFocusViolation("Browser Page Left or Closed");
-          }
-        });
-
+        document.getElementById("selectStudentsPortalBtn").addEventListener("click", () => openPortal("student"));
+        document.getElementById("selectTeachersPortalBtn").addEventListener("click", () => openPortal("teacher"));
+        document.getElementById("backToPortalBtn").addEventListener("click", returnToHomePortal);
         // 5. Block Right-Click & Cheating Keyboard Shortcuts (Copy/Paste/DevTools/Escape) during active quiz
         document.addEventListener("contextmenu", (e) => {
           if (state.isQuizActive) {
@@ -2037,11 +2811,11 @@
 
         // Start Form Submission ("Fill the Details" -> Start Quiz)
         const startForm = document.getElementById("startForm");
-        const startBtn = document.getElementById("startQuizBtn");
 
         startForm.addEventListener("submit", async (e) => {
           e.preventDefault();
           hideStartAlert();
+          const cfg = getCurrentModeConfig();
 
           const rawName = document.getElementById("studentNameInput").value.trim();
           const rawClass = document.getElementById("studentClassInput").value.trim();
@@ -2049,7 +2823,7 @@
 
           if (!rawName || !rawClass || !rawRoll) {
             showStartAlert(
-              "<strong>Mandatory Details Required:</strong> Please enter your <em>Student Name</em>, <em>Class / Section</em>, and <em>Roll Number</em> before starting Quiz War.",
+              `<strong>Mandatory Details Required:</strong> Please enter your <em>${cfg.nameLabel}</em>, <em>${cfg.classLabel}</em>, and <em>${cfg.rollLabel}</em> before starting Quiz War.`,
               "error"
             );
             return;
@@ -2066,11 +2840,11 @@
                 <div class="font-bold ${isDisqualified ? "text-rose-700" : "text-blue-700"} text-base">
                   ${isDisqualified ? "Disqualified — All Retry Chances Exhausted" : "Single Attempt Policy — Already Submitted"}
                 </div>
-                <p>An attempt for <strong>"${escapeHtml(existingAttempt.name || rawName)}"</strong> in class <strong>"${escapeHtml(existingAttempt.studentClass || rawClass)}"</strong> has already been recorded${isDisqualified ? " and permanently locked due to cheating/focus violations" : ""}.</p>
+                <p>An attempt for <strong>"${escapeHtml(existingAttempt.name || rawName)}"</strong> (${escapeHtml(existingAttempt.studentClass || rawClass)}) has already been recorded${isDisqualified ? " and permanently locked due to cheating/focus violations" : ""}.</p>
                 <div class="mt-2 p-3 rounded-lg bg-white border border-sky-200 grid grid-cols-1 sm:grid-cols-4 gap-2 text-xs">
-                  <div><span class="text-slate-500">Class:</span> <strong class="text-slate-900">${escapeHtml(existingAttempt.studentClass || existingAttempt.className || "N/A")}</strong></div>
-                  <div><span class="text-slate-500">Roll No:</span> <strong class="text-slate-900">${escapeHtml(existingAttempt.rollNumber || "N/A")}</strong></div>
-                  <div><span class="text-slate-500">Score:</span> <strong class="${isDisqualified ? "text-rose-600" : "text-blue-600"}">${existingAttempt.score} / ${existingAttempt.maxMarks || 100}</strong></div>
+                  <div><span class="text-slate-500">${cfg.classLabel}:</span> <strong class="text-slate-900">${escapeHtml(existingAttempt.studentClass || existingAttempt.className || "N/A")}</strong></div>
+                  <div><span class="text-slate-500">${cfg.rollLabel}:</span> <strong class="text-slate-900">${escapeHtml(existingAttempt.rollNumber || "N/A")}</strong></div>
+                  <div><span class="text-slate-500">Score:</span> <strong class="${isDisqualified ? "text-rose-600" : "text-blue-600"}">${existingAttempt.score} / ${existingAttempt.maxMarks || cfg.maxMarks}</strong></div>
                   <div><span class="text-slate-500">Date:</span> <strong class="text-slate-900">${escapeHtml(existingAttempt.timestamp || "Recorded")}</strong></div>
                 </div>
               </div>
@@ -2121,7 +2895,7 @@
           }
         });
 
-        // Return to Start Screen from Termination Screen
+        // Return to Start Screen from Termination / Results Screen
         const resetToStart = async () => {
           state.isQuizActive = false;
           state.fullscreenActivated = false;
@@ -2130,6 +2904,7 @@
           document.getElementById("resultsScreen").classList.add("hidden");
           document.getElementById("quizScreen").classList.add("hidden");
           document.getElementById("terminationScreen").classList.add("hidden");
+          document.getElementById("homeScreen").classList.add("hidden");
           document.getElementById("startScreen").classList.remove("hidden");
           document.getElementById("studentNameInput").value = "";
           document.getElementById("studentClassInput").value = "";
@@ -2150,7 +2925,8 @@
 
         // Next / Submit Button
         document.getElementById("nextQuestionBtn").addEventListener("click", async () => {
-          const questionsList = state.activeQuestions.length ? state.activeQuestions : AI_QUESTIONS;
+          const cfg = getCurrentModeConfig();
+          const questionsList = state.activeQuestions.length ? state.activeQuestions : cfg.questions;
           const currentAnswer = state.answers[state.currentQuestionIndex];
           if (currentAnswer === null || currentAnswer === undefined) {
             showToast("Please select an option before proceeding.", "warning");
@@ -2161,7 +2937,7 @@
             state.currentQuestionIndex++;
             renderCurrentQuestion();
           } else {
-            // Verify all 20 questions are answered on manual submission
+            // Verify all questions are answered on manual submission
             const missingIdx = state.answers.findIndex((ans) => ans === null || ans === undefined);
             if (missingIdx !== -1) {
               state.currentQuestionIndex = missingIdx;
